@@ -36,6 +36,8 @@ class ZeroStrings {
 }
 
 const Map<String, String> _en = {
+  'zero_hide_launcher_sub': 'Removes the launcher icon. Add the "Show Immich" Quick Settings tile first so you can still open the app',
+  'zero_tile_label': 'Show Immich',
   'zero_welcome_title': 'Welcome to Immich',
   'zero_welcome_subtitle': 'Self-hosted photo and video backup',
   'monet': 'Monet colors',
@@ -341,6 +343,8 @@ const Map<String, String> _en = {
 };
 
 const Map<String, String> _zh = {
+  'zero_hide_launcher_sub': '移除桌面图标。请先在快捷设置中添加“显示 Immich”磁贴，以便仍能打开应用',
+  'zero_tile_label': '显示 Immich',
   'zero_welcome_title': '欢迎使用 Immich',
   'zero_welcome_subtitle': '自托管照片与视频备份',
   'monet': '莫奈取色',
@@ -646,6 +650,8 @@ const Map<String, String> _zh = {
 };
 
 const Map<String, String> _ru = {
+  'zero_hide_launcher_sub': 'Скрывает значок на рабочем столе. Сначала добавьте плитку «Показать Immich» в быстрые настройки, чтобы открыть приложение',
+  'zero_tile_label': 'Показать Immich',
   'zero_welcome_title': 'Добро пожаловать в Immich',
   'zero_welcome_subtitle': 'Самодоступное резервное копирование фото и видео',
   'monet': 'Цвета Monet',

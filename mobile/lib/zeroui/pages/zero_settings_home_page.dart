@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:immich_mobile/zeroui/pages/zero_theme_page.dart';
 import 'package:immich_mobile/zeroui/zero_components.dart';
 import 'package:immich_mobile/zeroui/zero_controller.dart';
+import 'package:immich_mobile/zeroui/zero_launcher.dart';
 import 'package:immich_mobile/zeroui/zero_settings.dart';
 import 'package:immich_mobile/zeroui/zero_theme.dart';
 import 'package:immich_mobile/zeroui/zero_update.dart';
@@ -17,6 +18,38 @@ class ZeroSettingsHomePage extends StatefulWidget {
 
 class _ZeroSettingsHomePageState extends State<ZeroSettingsHomePage> {
   bool _checkingUpdate = false;
+  bool _launcherVisible = true;
+
+  @override
+  void initState() {
+    super.initState();
+    zeroLauncherVisible().then((visible) {
+      if (mounted) {
+        setState(() => _launcherVisible = visible);
+      }
+    });
+  }
+
+  Future<void> _setLauncherVisible(bool visible) async {
+    if (!visible) {
+      final t = context.zeroT;
+      final confirmed = await showZeroConfirmDialog(
+        context,
+        title: t('hide_launcher_icon'),
+        message: t('hide_launcher_icon_confirm_msg'),
+        confirmLabel: t('hide_launcher_icon_do'),
+        cancelLabel: t('cancel'),
+        destructive: true,
+      );
+      if (!confirmed) {
+        return;
+      }
+    }
+    await zeroSetLauncherVisible(visible);
+    if (mounted) {
+      setState(() => _launcherVisible = visible);
+    }
+  }
 
   Future<void> _checkUpdates() async {
     if (_checkingUpdate) {
@@ -175,6 +208,17 @@ class _ZeroSettingsHomePageState extends State<ZeroSettingsHomePage> {
                 enabled: !_checkingUpdate,
               ),
             ],
+          ),
+        ),
+        ZeroSectionTitle(t('privacy_section')),
+        ZeroCard(
+          padding: EdgeInsets.zero,
+          child: ZeroSwitchRow(
+            title: t('hide_launcher_icon'),
+            summary: t('zero_hide_launcher_sub'),
+            icon: const ZeroIconSpec(Icons.visibility_off_rounded, line: Icons.visibility_off_outlined, hueIndex: 9),
+            value: !_launcherVisible,
+            onChanged: (hide) => _setLauncherVisible(!hide),
           ),
         ),
         ZeroSectionTitle(t('others')),

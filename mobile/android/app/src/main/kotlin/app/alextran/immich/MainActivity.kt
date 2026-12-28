@@ -26,11 +26,24 @@ import app.alextran.immich.sync.NativeSyncApiImpl30
 import app.alextran.immich.viewintent.ViewIntentPlugin
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
     super.configureFlutterEngine(flutterEngine)
     registerPlugins(this, flutterEngine)
+    MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.alextran.immich/zero_launcher")
+      .setMethodCallHandler { call, result ->
+        when (call.method) {
+          "isVisible" -> result.success(LauncherIcon.isVisible(this))
+          "setVisible" -> {
+            val visible = call.arguments as? Boolean ?: true
+            LauncherIcon.setVisible(this, visible)
+            result.success(visible)
+          }
+          else -> result.notImplemented()
+        }
+      }
   }
 
   override fun onNewIntent(intent: Intent) {
