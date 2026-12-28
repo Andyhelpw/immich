@@ -169,7 +169,7 @@ class ZeroUiController extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<void> setGlassIntensity(int percent) {
+  void setGlassIntensity(int percent) {
     update(
       (current) => current.copyWith(
         glassIntensity: percent.clamp(kZeroGlassIntensityMin, kZeroGlassIntensityMax).toInt(),
