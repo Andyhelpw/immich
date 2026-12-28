@@ -1,0 +1,429 @@
+import 'package:flutter/material.dart';
+import 'package:immich_mobile/theme/theme_data.dart';
+import 'package:immich_mobile/zeroui/zero_controller.dart';
+import 'package:immich_mobile/zeroui/zero_settings.dart';
+import 'package:immich_mobile/zeroui/zero_strings.dart';
+
+const Color _zeroLightSurface = Color(0xFFF5F5F7);
+const Color _zeroLightOnSurface = Color(0xFF111113);
+const Color _zeroLightOnSurfaceVariant = Color(0xFF6E6E76);
+const Color _zeroDarkSurface = Color(0xFF000000);
+const Color _zeroDarkOnSurface = Color(0xFFF2F2F7);
+const Color _zeroDarkOnSurfaceVariant = Color(0xFF9E9EA7);
+
+Color _darken(Color color) => Color.lerp(color, Colors.black, 0.45)!;
+
+DynamicSchemeVariant _variantOf(ZeroPaletteStyle style) {
+  return switch (style) {
+    ZeroPaletteStyle.tonalSpot => DynamicSchemeVariant.tonalSpot,
+    ZeroPaletteStyle.neutral => DynamicSchemeVariant.neutral,
+    ZeroPaletteStyle.vibrant => DynamicSchemeVariant.vibrant,
+    ZeroPaletteStyle.expressive => DynamicSchemeVariant.expressive,
+    ZeroPaletteStyle.rainbow => DynamicSchemeVariant.rainbow,
+    ZeroPaletteStyle.fruitSalad => DynamicSchemeVariant.fruitSalad,
+    ZeroPaletteStyle.monochrome => DynamicSchemeVariant.monochrome,
+    ZeroPaletteStyle.fidelity => DynamicSchemeVariant.fidelity,
+    ZeroPaletteStyle.content => DynamicSchemeVariant.content,
+    ZeroPaletteStyle.cmf => DynamicSchemeVariant.expressive,
+  };
+}
+
+ColorScheme zeroSchemeFromSeed({
+  required Color seed,
+  required Brightness brightness,
+  required ZeroPaletteStyle style,
+  required ZeroColorSpec colorSpec,
+}) {
+  final spec = colorSpec.resolve(style, systemSupports2025: false);
+  final contrast = switch (spec) {
+    2025 => 0.1,
+    2026 => 0.2,
+    _ => 0.0,
+  };
+  return ColorScheme.fromSeed(
+    seedColor: seed,
+    brightness: brightness,
+    dynamicSchemeVariant: _variantOf(style),
+    contrastLevel: contrast,
+  );
+}
+
+ColorScheme zeroApplyMiuixSurfaces(ColorScheme base, {required bool pureBlack}) {
+  final dark = base.brightness == Brightness.dark;
+  if (!dark) {
+    return base.copyWith(
+      surface: _zeroLightSurface,
+      surfaceDim: const Color(0xFFE6E6EB),
+      surfaceBright: Colors.white,
+      surfaceContainerLowest: Colors.white,
+      surfaceContainerLow: Colors.white,
+      surfaceContainer: Colors.white,
+      surfaceContainerHigh: const Color(0xFFEFEFF3),
+      surfaceContainerHighest: const Color(0xFFE6E6EC),
+      onSurface: _zeroLightOnSurface,
+      onSurfaceVariant: _zeroLightOnSurfaceVariant,
+      outline: const Color(0xFFC7C7CE),
+      outlineVariant: const Color(0xFFE3E3E8),
+      background: _zeroLightSurface,
+      onBackground: _zeroLightOnSurface,
+      surfaceTint: Colors.transparent,
+    );
+  }
+  var scheme = base.copyWith(
+    surface: _zeroDarkSurface,
+    surfaceDim: _zeroDarkSurface,
+    surfaceBright: const Color(0xFF2C2C2E),
+    surfaceContainerLowest: const Color(0xFF0A0A0C),
+    surfaceContainerLow: const Color(0xFF141416),
+    surfaceContainer: const Color(0xFF1C1C1E),
+    surfaceContainerHigh: const Color(0xFF242426),
+    surfaceContainerHighest: const Color(0xFF2C2C2E),
+    onSurface: _zeroDarkOnSurface,
+    onSurfaceVariant: _zeroDarkOnSurfaceVariant,
+    outline: const Color(0xFF3A3A3C),
+    outlineVariant: const Color(0xFF2C2C2E),
+    background: _zeroDarkSurface,
+    onBackground: _zeroDarkOnSurface,
+    surfaceTint: Colors.transparent,
+  );
+  if (pureBlack) {
+    scheme = zeroApplyPureBlack(scheme);
+  }
+  return scheme;
+}
+
+ColorScheme zeroApplyPureBlack(ColorScheme base) {
+  if (base.brightness != Brightness.dark) {
+    return base;
+  }
+  return base.copyWith(
+    surface: Colors.black,
+    background: Colors.black,
+    surfaceDim: Colors.black,
+    surfaceContainerLowest: Colors.black,
+    surfaceContainerLow: Colors.black,
+    surfaceContainer: Colors.black,
+    surfaceVariant: _darken(base.surfaceVariant),
+    surfaceBright: _darken(base.surfaceBright),
+    surfaceContainerHigh: _darken(base.surfaceContainerHigh),
+    surfaceContainerHighest: _darken(base.surfaceContainerHighest),
+    surfaceTint: Colors.transparent,
+  );
+}
+
+ColorScheme zeroGenerateScheme({
+  required Brightness brightness,
+  required ZeroUiSettings settings,
+  required ColorScheme fallback,
+  ColorScheme? wallpaperScheme,
+  Color? backgroundSeed,
+}) {
+  ColorScheme scheme;
+  if (!settings.monet) {
+    scheme = fallback;
+  } else {
+    final key = settings.monetKeyColor;
+    if (key == zeroKeyColorWallpaper && wallpaperScheme != null) {
+      scheme = wallpaperScheme;
+    } else {
+      final seed = switch (key) {
+        zeroKeyColorWallpaper => fallback.primary,
+        zeroKeyColorBackground => backgroundSeed ?? fallback.primary,
+        _ => Color(key),
+      };
+      scheme = zeroSchemeFromSeed(
+        seed: seed,
+        brightness: brightness,
+        style: settings.monetPaletteStyle,
+        colorSpec: settings.colorSpec,
+      );
+    }
+  }
+  if (settings.uiStyle == ZeroUiStyle.miuix) {
+    scheme = zeroApplyMiuixSurfaces(scheme, pureBlack: settings.pureBlack);
+  } else if (settings.pureBlack && brightness == Brightness.dark) {
+    scheme = zeroApplyPureBlack(scheme);
+  }
+  return scheme;
+}
+
+ImmichTheme applyZeroColorsToTheme({
+  required ImmichTheme base,
+  required ZeroUiSettings settings,
+  ColorScheme? wallpaperLight,
+  ColorScheme? wallpaperDark,
+  Color? backgroundSeed,
+}) {
+  final light = zeroGenerateScheme(
+    brightness: Brightness.light,
+    settings: settings,
+    fallback: base.light,
+    wallpaperScheme: wallpaperLight,
+    backgroundSeed: backgroundSeed,
+  );
+  final dark = zeroGenerateScheme(
+    brightness: Brightness.dark,
+    settings: settings,
+    fallback: base.dark,
+    wallpaperScheme: wallpaperDark,
+    backgroundSeed: backgroundSeed,
+  );
+  return ImmichTheme(light: light, dark: dark);
+}
+
+ShapeBorder zeroShapeBorder(double radius, bool smooth) {
+  final borderRadius = BorderRadius.circular(radius);
+  return smooth ? ContinuousRectangleBorder(borderRadius: borderRadius) : RoundedRectangleBorder(borderRadius: borderRadius);
+}
+
+bool zeroSystemReducedMotion(BuildContext context) {
+  return MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+}
+
+bool zeroIsReducedMotion(ZeroUiSettings settings, bool systemReduced) {
+  return switch (settings.reduceMotion) {
+    ZeroMotionMode.system => systemReduced,
+    ZeroMotionMode.reduced => true,
+    ZeroMotionMode.full => false,
+  };
+}
+
+class ZeroPageTransitionsBuilder extends PageTransitionsBuilder {
+  const ZeroPageTransitionsBuilder({required this.transition, required this.reduced});
+
+  final ZeroPageTransition transition;
+  final bool reduced;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (reduced || route.isFirst) {
+      return FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+        child: child,
+      );
+    }
+    final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+    final slide = transition == ZeroPageTransition.slide
+        ? SlideTransition(
+            position: Tween<Offset>(begin: const Offset(0.08, 0), end: Offset.zero).animate(curved),
+            child: child,
+          )
+        : child;
+    return FadeTransition(opacity: curved, child: slide);
+  }
+}
+
+ThemeData applyZeroThemeData({
+  required ThemeData base,
+  required ZeroUiSettings settings,
+  required bool systemReducedMotion,
+  required bool hasBackground,
+}) {
+  final scheme = base.colorScheme;
+  final dark = scheme.brightness == Brightness.dark;
+  final miuix = settings.uiStyle == ZeroUiStyle.miuix;
+  final extras = settings.extras;
+  final reduced = zeroIsReducedMotion(settings, systemReducedMotion);
+  final smooth = extras.smoothCorners && miuix;
+  final cardRadius = miuix ? 20.0 : 16.0;
+  final card = miuix ? scheme.surfaceContainer : scheme.surfaceContainerLow;
+  final page = scheme.surface;
+  final border = zeroShapeBorder(cardRadius, smooth);
+
+  final appBarTitleStyle = base.appBarTheme.titleTextStyle?.copyWith(
+    color: scheme.onSurface,
+    fontSize: miuix ? 20 : base.appBarTheme.titleTextStyle?.fontSize,
+    fontWeight: miuix ? FontWeight.w700 : base.appBarTheme.titleTextStyle?.fontWeight,
+    fontFamily: base.textTheme.titleLarge?.fontFamily,
+  );
+
+  final pageTransitions = PageTransitionsTheme(
+    builders: {
+      for (final platform in TargetPlatform.values)
+        platform: _resolveTransitionBuilder(platform, settings, reduced),
+    },
+  );
+
+  return base.copyWith(
+    scaffoldBackgroundColor: hasBackground ? Colors.transparent : (miuix ? page : base.scaffoldBackgroundColor),
+    canvasColor: page,
+    cardColor: card,
+    cardTheme: CardThemeData(
+      color: card,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: border,
+      clipBehavior: Clip.antiAlias,
+    ),
+    appBarTheme: base.appBarTheme.copyWith(
+      backgroundColor: hasBackground ? Colors.transparent : (miuix ? page : base.appBarTheme.backgroundColor),
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: miuix ? false : base.appBarTheme.centerTitle,
+      toolbarHeight: miuix ? (extras.topBar == ZeroTopBarStyle.large ? 60 : 52) : base.appBarTheme.toolbarHeight,
+      foregroundColor: scheme.onSurface,
+      iconTheme: IconThemeData(color: scheme.onSurface),
+      titleTextStyle: appBarTitleStyle,
+      actionsIconTheme: IconThemeData(color: scheme.onSurface),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: card,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: zeroShapeBorder(miuix ? 28 : 20, smooth),
+    ),
+    bottomSheetTheme: base.bottomSheetTheme.copyWith(
+      backgroundColor: scheme.surfaceContainer,
+      modalBackgroundColor: scheme.surfaceContainer,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      clipBehavior: Clip.antiAlias,
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: card,
+      surfaceTintColor: Colors.transparent,
+      elevation: 2,
+      shape: zeroShapeBorder(16, smooth),
+      textStyle: base.textTheme.labelLarge?.copyWith(color: scheme.onSurface),
+    ),
+    listTileTheme: base.listTileTheme.copyWith(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      visualDensity: extras.listDensity == ZeroListDensity.compact ? VisualDensity.compact : VisualDensity.standard,
+      minVerticalPadding: extras.listDensity == ZeroListDensity.compact ? 2 : 10,
+      iconColor: scheme.onSurfaceVariant,
+      textColor: scheme.onSurface,
+      titleTextStyle: base.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500, color: scheme.onSurface),
+      subtitleTextStyle: base.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+      shape: zeroShapeBorder(miuix ? 18 : 12, smooth),
+    ),
+    dividerTheme: base.dividerTheme.copyWith(
+      color: scheme.outlineVariant,
+      thickness: 0.6,
+      space: 0.6,
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        shape: const StadiumBorder(),
+        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        shape: const StadiumBorder(),
+        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        shape: const StadiumBorder(),
+        side: BorderSide(color: scheme.outlineVariant),
+        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        shape: const StadiumBorder(),
+        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+    ),
+    chipTheme: base.chipTheme.copyWith(
+      side: BorderSide.none,
+      shape: const StadiumBorder(),
+    ),
+    sliderTheme: base.sliderTheme.copyWith(
+      trackHeight: 12,
+      activeTrackColor: scheme.primary,
+      inactiveTrackColor: scheme.primary.withValues(alpha: 0.18),
+      thumbColor: scheme.primary,
+      overlayColor: scheme.primary.withValues(alpha: 0.12),
+      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
+      trackShape: const RoundedRectSliderTrackShape(),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return Colors.white;
+        }
+        return dark ? const Color(0xFFC7C7CC) : Colors.white;
+      }),
+      trackColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return scheme.primary;
+        }
+        return dark ? const Color(0xFF39393D) : const Color(0xFFE5E5EA);
+      }),
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+    ),
+    navigationBarTheme: base.navigationBarTheme.copyWith(
+      backgroundColor: hasBackground ? scheme.surfaceContainer.withValues(alpha: 0.86) : scheme.surfaceContainer,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: scheme.primaryContainer,
+      indicatorShape: const StadiumBorder(),
+      elevation: 0,
+      height: 68,
+      labelBehavior: extras.navLabels == ZeroNavLabelMode.iconOnly
+          ? NavigationDestinationLabelBehavior.alwaysHide
+          : extras.navLabels == ZeroNavLabelMode.selectedOnly
+          ? NavigationDestinationLabelBehavior.onlyShowSelected
+          : NavigationDestinationLabelBehavior.alwaysShow,
+      iconTheme: WidgetStateProperty.resolveWith((states) {
+        final selected = states.contains(WidgetState.selected);
+        return IconThemeData(color: selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant, size: 24);
+      }),
+    ),
+    navigationRailTheme: base.navigationRailTheme.copyWith(
+      backgroundColor: page,
+      indicatorColor: scheme.primaryContainer,
+      indicatorShape: const StadiumBorder(),
+      selectedIconTheme: IconThemeData(color: scheme.onPrimaryContainer),
+      unselectedIconTheme: IconThemeData(color: scheme.onSurfaceVariant),
+      selectedLabelTextStyle: TextStyle(color: scheme.onSurface, fontWeight: FontWeight.w600, fontSize: 12),
+      unselectedLabelTextStyle: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: scheme.inverseSurface,
+      contentTextStyle: TextStyle(color: scheme.onInverseSurface, fontWeight: FontWeight.w500),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      elevation: 2,
+    ),
+    pageTransitionsTheme: pageTransitions,
+    textSelectionTheme: base.textSelectionTheme.copyWith(cursorColor: scheme.primary),
+  );
+}
+
+PageTransitionsBuilder _resolveTransitionBuilder(
+  TargetPlatform platform,
+  ZeroUiSettings settings,
+  bool reduced,
+) {
+  if (platform == TargetPlatform.android && settings.predictiveBack == ZeroPredictiveBack.official) {
+    return PredictiveBackPageTransitionsBuilder();
+  }
+  return ZeroPageTransitionsBuilder(
+    transition: settings.extras.pageTransition,
+    reduced: reduced,
+  );
+}
+
+extension ZeroUiContext on BuildContext {
+  ZeroUiController get zeroController => ZeroUiScope.of(this);
+  ZeroUiSettings get zero => ZeroUiScope.of(this).settings;
+  ZeroStrings get zeroT => ZeroStrings(zero.language);
+  bool get zeroMiuix => zero.uiStyle == ZeroUiStyle.miuix;
+  bool get zeroIsDark => Theme.of(this).brightness == Brightness.dark;
+  bool get zeroReducedMotion => zeroIsReducedMotion(zero, zeroSystemReducedMotion(this));
+  Color get zeroPageColor => Theme.of(this).colorScheme.surface;
+  Color get zeroCardColor => Theme.of(this).colorScheme.surfaceContainer;
+}

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
@@ -23,9 +24,11 @@ class ZeroUiController extends ChangeNotifier {
   Directory? _directory;
   bool _loaded = false;
   Future<void>? _loading;
+  int? _backgroundSeed;
 
   ZeroUiSettings get settings => _settings;
   bool get loaded => _loaded;
+  Color? get backgroundSeed => _backgroundSeed == null ? null : Color(_backgroundSeed!);
 
   Future<void> load() {
     return _loading ??= _load();
@@ -45,6 +48,7 @@ class ZeroUiController extends ChangeNotifier {
         }
       }
       await _pruneBackgrounds();
+      await _computeBackgroundSeed();
     } catch (_) {
       _settings = const ZeroUiSettings();
     }
@@ -134,6 +138,8 @@ class ZeroUiController extends ChangeNotifier {
         ),
       );
       await _pruneBackgrounds();
+      await _computeBackgroundSeed();
+      notifyListeners();
       return destination;
     } catch (_) {
       return null;
@@ -146,6 +152,7 @@ class ZeroUiController extends ChangeNotifier {
 
   void selectBackground(String path) {
     update((current) => current.copyWith(homeBackground: path));
+    unawaited(_computeBackgroundSeed().then((_) => notifyListeners()));
   }
 
   Future<void> deleteBackground(String path) async {
@@ -168,6 +175,47 @@ class ZeroUiController extends ChangeNotifier {
         glassIntensity: percent.clamp(kZeroGlassIntensityMin, kZeroGlassIntensityMax),
       ),
     );
+  }
+
+  Future<void> _computeBackgroundSeed() async {
+    final path = _settings.homeBackground;
+    if (path.isEmpty) {
+      _backgroundSeed = null;
+      return;
+    }
+    try {
+      final bytes = await File(path).readAsBytes();
+      final codec = await instantiateImageCodec(bytes, targetWidth: 32);
+      final frame = await codec.getNextFrame();
+      final data = await frame.image.toByteData(format: ImageByteFormat.rawRgba);
+      frame.image.dispose();
+      codec.dispose();
+      if (data == null) {
+        _backgroundSeed = null;
+        return;
+      }
+      final pixels = data.buffer.asUint8List();
+      var red = 0;
+      var green = 0;
+      var blue = 0;
+      var count = 0;
+      for (var i = 0; i + 3 < pixels.length; i += 28) {
+        if (pixels[i + 3] < 128) {
+          continue;
+        }
+        red += pixels[i];
+        green += pixels[i + 1];
+        blue += pixels[i + 2];
+        count++;
+      }
+      if (count == 0) {
+        _backgroundSeed = null;
+        return;
+      }
+      _backgroundSeed = 0xFF000000 | ((red ~/ count) << 16) | ((green ~/ count) << 8) | (blue ~/ count);
+    } catch (_) {
+      _backgroundSeed = null;
+    }
   }
 
   Future<void> appendCrashLog(Object error, StackTrace stack) async {

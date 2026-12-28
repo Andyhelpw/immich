@@ -46,7 +46,9 @@ import 'package:immich_mobile/utils/fallback_localizations.dart';
 import 'package:immich_mobile/utils/licenses.dart';
 import 'package:immich_mobile/utils/migration.dart';
 import 'package:immich_mobile/wm_executor.dart';
+import 'package:immich_mobile/zeroui/zero_app_shell.dart';
 import 'package:immich_mobile/zeroui/zero_controller.dart';
+import 'package:immich_mobile/zeroui/zero_theme.dart';
 import 'package:immich_ui/immich_ui.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:logging/logging.dart';
@@ -284,7 +286,29 @@ class ImmichAppState extends ConsumerState<ImmichApp> with WidgetsBindingObserve
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
-    final immichTheme = ref.watch(immichThemeProvider);
+    final zeroController = ZeroUiScope.of(context);
+    final zeroSettings = zeroController.settings;
+    final immichTheme = applyZeroColorsToTheme(
+      base: ref.watch(immichThemeProvider),
+      settings: zeroSettings,
+      wallpaperLight: DynamicTheme.theme?.light,
+      wallpaperDark: DynamicTheme.theme?.dark,
+      backgroundSeed: zeroController.backgroundSeed,
+    );
+    final themeMode = ref.watch(appConfigProvider.select((config) => config.theme.mode));
+    final systemReducedMotion = WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
+    final lightTheme = applyZeroThemeData(
+      base: getThemeData(colorScheme: immichTheme.light, locale: context.locale),
+      settings: zeroSettings,
+      systemReducedMotion: systemReducedMotion,
+      hasBackground: zeroSettings.hasBackground,
+    );
+    final darkTheme = applyZeroThemeData(
+      base: getThemeData(colorScheme: immichTheme.dark, locale: context.locale),
+      settings: zeroSettings,
+      systemReducedMotion: systemReducedMotion,
+      hasBackground: zeroSettings.hasBackground,
+    );
 
     return ProviderScope(
       overrides: [localeProvider.overrideWithValue(context.locale)],
@@ -295,17 +319,22 @@ class ImmichAppState extends ConsumerState<ImmichApp> with WidgetsBindingObserve
         localizationsDelegates: [...context.localizationDelegates, ...fallbackLocalizationDelegates],
         supportedLocales: context.supportedLocales,
         locale: context.locale,
-        themeMode: ref.watch(appConfigProvider.select((config) => config.theme.mode)),
-        darkTheme: getThemeData(colorScheme: immichTheme.dark, locale: context.locale),
-        theme: getThemeData(colorScheme: immichTheme.light, locale: context.locale),
-        builder: (context, child) => ImmichTranslationProvider(
-          translations: ImmichTranslations(
-            submit: context.t.submit,
-            password: context.t.password,
-            undo: context.t.undo,
-          ),
-          child: ImmichThemeProvider(colorScheme: context.colorScheme, child: child!),
-        ),
+        themeMode: themeMode,
+        darkTheme: darkTheme,
+        theme: lightTheme,
+        builder: (context, child) {
+          final zeroTheme = Theme.of(context);
+          return ZeroUiAppShell(
+            child: ImmichTranslationProvider(
+              translations: ImmichTranslations(
+                submit: context.t.submit,
+                password: context.t.password,
+                undo: context.t.undo,
+              ),
+              child: ImmichThemeProvider(colorScheme: zeroTheme.colorScheme, child: child!),
+            ),
+          );
+        },
         routerConfig: router.config(
           deepLinkBuilder: _deepLinkBuilder,
           navigatorObservers: () => [AppNavigationObserver(ref: ref), TransitioningRouteObserver()],
