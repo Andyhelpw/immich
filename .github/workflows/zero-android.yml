@@ -31,15 +31,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Cache Mise toolchain
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.local/share/mise
-          key: zero-mise-${{ runner.os }}-${{ hashFiles('mise.lock', 'mise.toml', 'mobile/mise.toml') }}
-          restore-keys: |
-            zero-mise-${{ runner.os }}-
-
       - name: Cache Pub packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -49,13 +40,12 @@ jobs:
           restore-keys: |
             zero-pub-${{ runner.os }}-
 
-      - name: Cache Rust toolchain and crates
+      - name: Cache Rust crates
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            ~/.rustup/toolchains
           key: zero-rust-${{ runner.os }}-${{ hashFiles('native/Cargo.lock', 'native/crates/native_core_ffi/rust-toolchain.toml') }}
           restore-keys: |
             zero-rust-${{ runner.os }}-
@@ -70,14 +60,11 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-            mobile/android/.gradle
-            mobile/android/.cxx
-          key: zero-gradle-v2-${{ runner.os }}-${{ hashFiles('mobile/pubspec.lock', 'mobile/android/app/build.gradle', 'mobile/android/build.gradle', 'mobile/android/settings.gradle') }}
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: zero-gradle-v3-${{ runner.os }}-${{ hashFiles('mobile/pubspec.lock', 'mobile/android/app/build.gradle', 'mobile/android/build.gradle', 'mobile/android/settings.gradle') }}
           restore-keys: |
-            zero-gradle-v2-${{ runner.os }}-
-            zero-android-gradle-${{ runner.os }}-
+            zero-gradle-v3-${{ runner.os }}-
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
