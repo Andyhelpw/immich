@@ -234,7 +234,7 @@ ThemeData applyZeroThemeData({
 
   final appBarTitleStyle = base.appBarTheme.titleTextStyle?.copyWith(
     color: scheme.onSurface,
-    fontSize: miuix ? 20 : base.appBarTheme.titleTextStyle?.fontSize,
+    fontSize: miuix ? 24 : base.appBarTheme.titleTextStyle?.fontSize,
     fontWeight: miuix ? FontWeight.w700 : base.appBarTheme.titleTextStyle?.fontWeight,
     fontFamily: base.textTheme.titleLarge?.fontFamily,
   );
