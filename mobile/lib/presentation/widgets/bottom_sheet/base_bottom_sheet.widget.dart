@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:immich_mobile/extensions/build_context_extensions.dart';
 import 'package:immich_mobile/extensions/theme_extensions.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/timeline.state.dart';
+import 'package:immich_mobile/zeroui/zero_components.dart';
 
 class BaseBottomSheet extends ConsumerStatefulWidget {
   final List<Widget> actions;
@@ -74,10 +75,11 @@ class _BaseDraggableScrollableSheetState extends ConsumerState<BaseBottomSheet> 
       expand: widget.expand,
       shouldCloseOnMinExtent: widget.shouldCloseOnMinExtent,
       builder: (BuildContext context, ScrollController scrollController) {
-        return Card(
-          color: widget.backgroundColor ?? context.colorScheme.surfaceContainer,
-          elevation: 3.0,
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+        final glass = ZeroGlassSurface.activeOf(context);
+        final card = Card(
+          color: glass ? Colors.transparent : widget.backgroundColor ?? context.colorScheme.surfaceContainer,
+          elevation: glass ? 0 : 3.0,
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
           margin: EdgeInsets.zero,
           child: Column(
             children: [
@@ -106,6 +108,13 @@ class _BaseDraggableScrollableSheetState extends ConsumerState<BaseBottomSheet> 
               if (widget.footer != null) widget.footer!,
             ],
           ),
+        );
+        if (!glass) {
+          return card;
+        }
+        return ZeroGlassSurface(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          child: card,
         );
       },
     );

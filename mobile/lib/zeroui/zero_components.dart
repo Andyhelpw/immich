@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:immich_mobile/zeroui/zero_app_shell.dart';
 import 'package:immich_mobile/zeroui/zero_controller.dart';
 import 'package:immich_mobile/zeroui/zero_settings.dart';
 import 'package:immich_mobile/zeroui/zero_theme.dart';
@@ -653,6 +654,86 @@ class ZeroButton extends StatelessWidget {
   }
 }
 
+bool zeroGlassActive(ZeroUiSettings settings) {
+  return settings.glassMode != ZeroGlassMode.off ||
+      (settings.hasBackground && settings.extras.bgCards != ZeroCardMaterial.solid);
+}
+
+class ZeroGlassSurface extends StatelessWidget {
+  const ZeroGlassSurface({super.key, required this.child, this.borderRadius = const BorderRadius.all(Radius.circular(28))});
+
+  final Widget child;
+  final BorderRadius borderRadius;
+
+  static bool activeOf(BuildContext context) {
+    final controller = ZeroUiScope.maybeOf(context);
+    return controller != null && zeroGlassActive(controller.settings);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = ZeroUiScope.maybeOf(context);
+    final colors = ZeroColors.of(context);
+    if (controller == null || !zeroGlassActive(controller.settings)) {
+      return Material(
+        color: colors.card,
+        shape: RoundedRectangleBorder(borderRadius: borderRadius),
+        clipBehavior: Clip.antiAlias,
+        child: child,
+      );
+    }
+    final settings = controller.settings;
+    final glassMode = settings.glassMode == ZeroGlassMode.off
+        ? switch (settings.extras.bgCards) {
+            ZeroCardMaterial.solid => ZeroGlassMode.off,
+            ZeroCardMaterial.blur => ZeroGlassMode.frosted,
+            ZeroCardMaterial.liquid => ZeroGlassMode.liquid,
+            ZeroCardMaterial.hyper => ZeroGlassMode.hyper,
+          }
+        : settings.glassMode;
+    final intensity = settings.glassIntensity / 100;
+    final sigma = switch (glassMode) {
+      ZeroGlassMode.off => 0.0,
+      ZeroGlassMode.frosted => 12.0 * intensity,
+      ZeroGlassMode.liquid => 20.0 * intensity,
+      ZeroGlassMode.hyper => 28.0 * intensity,
+    };
+    final liquid = glassMode == ZeroGlassMode.liquid || glassMode == ZeroGlassMode.hyper;
+    final tint = glassMode == ZeroGlassMode.frosted ? 0.78 : 0.62;
+    return ClipRRect(
+      borderRadius: borderRadius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+        child: Container(
+          decoration: BoxDecoration(
+            color: colors.card.withValues(alpha: tint),
+            borderRadius: borderRadius,
+            border: Border.all(
+              color: Colors.white.withValues(alpha: liquid ? 0.36 : 0.18),
+              width: 0.8,
+            ),
+          ),
+          foregroundDecoration: liquid
+              ? BoxDecoration(
+                  borderRadius: borderRadius,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Colors.white.withValues(alpha: glassMode == ZeroGlassMode.hyper ? 0.22 : 0.16),
+                      Colors.transparent,
+                      Colors.white.withValues(alpha: 0.08),
+                    ],
+                  ),
+                )
+              : null,
+          child: Material(color: Colors.transparent, child: child),
+        ),
+      ),
+    );
+  }
+}
+
 Future<T?> showZeroPanel<T>(
   BuildContext context, {
   required String title,
@@ -665,6 +746,8 @@ Future<T?> showZeroPanel<T>(
   final smooth = settings.extras.smoothCorners;
   final shape = zeroShapeBorder(28, smooth);
   final duration = context.zeroReducedMotion ? Duration.zero : const Duration(milliseconds: 220);
+  final sheetRadius = const BorderRadius.vertical(top: Radius.circular(28));
+  final dialogRadius = BorderRadius.circular(28);
   if (sheet) {
     return showModalBottomSheet<T>(
       context: context,
@@ -675,10 +758,8 @@ Future<T?> showZeroPanel<T>(
       builder: (sheetContext) {
         return Padding(
           padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheetContext).bottom),
-          child: Material(
-            color: colors.card,
-            shape: RoundedRectangleBorder(borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
-            clipBehavior: Clip.antiAlias,
+          child: ZeroGlassSurface(
+            borderRadius: sheetRadius,
             child: SafeArea(
               top: false,
               child: Padding(
@@ -692,13 +773,19 @@ Future<T?> showZeroPanel<T>(
                         width: 36,
                         height: 4,
                         margin: const EdgeInsets.only(bottom: 14),
-                        decoration: BoxDecoration(color: colors.muted.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(2)),
+                        decoration: BoxDecoration(
+                          color: colors.muted.withValues(alpha: 0.35),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
                     ),
                     Row(
                       children: [
                         Expanded(
-                          child: Text(title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: colors.content)),
+                          child: Text(
+                            title,
+                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: colors.content),
+                          ),
                         ),
                         ?trailing,
                       ],
@@ -722,33 +809,39 @@ Future<T?> showZeroPanel<T>(
     barrierColor: Colors.black54,
     builder: (dialogContext) {
       return Dialog(
-        backgroundColor: colors.card,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: shape,
         insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: colors.content)),
-                    ),
-                    ?trailing,
-                  ],
-                ),
-                const SizedBox(height: 14),
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(dialogContext).height * 0.65),
-                  child: SingleChildScrollView(child: Builder(builder: builder)),
-                ),
-              ],
+        child: ZeroGlassSurface(
+          borderRadius: dialogRadius,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: colors.content),
+                        ),
+                      ),
+                      ?trailing,
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(dialogContext).height * 0.65),
+                    child: SingleChildScrollView(child: Builder(builder: builder)),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -861,7 +954,8 @@ class ZeroPageScaffold extends StatelessWidget {
     final topInset = MediaQuery.paddingOf(context).top;
     final headerChrome = compact ? 58.0 : 104.0;
     final headerHeight = topInset + headerChrome;
-    final background = settings.hasBackground;
+    final showingImage = settings.hasBackground && settings.extras.bgScope == ZeroBackgroundScope.all;
+    final background = showingImage;
     final headerTint = background ? colors.page.withValues(alpha: blur ? 0.62 : 0.88) : colors.page;
     Widget header = SizedBox(
       height: headerHeight,
@@ -926,8 +1020,8 @@ class ZeroPageScaffold extends StatelessWidget {
             ),
           )
         : ColoredBox(color: headerTint, child: header);
-    return Scaffold(
-      backgroundColor: Colors.transparent,
+    final scaffold = Scaffold(
+      backgroundColor: showingImage ? Colors.transparent : colors.page,
       body: Stack(
         children: [
           ListView(
@@ -943,6 +1037,65 @@ class ZeroPageScaffold extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (!showingImage) {
+      return scaffold;
+    }
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ZeroBackgroundImage(settings: settings, filePath: settings.homeBackground),
+        scaffold,
+      ],
+    );
+  }
+}
+
+class ZeroSettingsTheme extends StatelessWidget {
+  const ZeroSettingsTheme({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = ZeroUiScope.maybeOf(context);
+    if (controller == null || controller.settings.uiStyle != ZeroUiStyle.miuix) {
+      return child;
+    }
+    final settings = controller.settings;
+    final colors = ZeroColors.of(context);
+    final base = Theme.of(context);
+    final compact = settings.extras.listDensity == ZeroListDensity.compact;
+    final shape = zeroShapeBorder(18, settings.extras.smoothCorners);
+    return Theme(
+      data: base.copyWith(
+        listTileTheme: base.listTileTheme.copyWith(
+          tileColor: colors.card,
+          shape: shape,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+          horizontalTitleGap: 12,
+          minVerticalPadding: compact ? 4 : 10,
+          iconColor: colors.content,
+          textColor: colors.content,
+          titleTextStyle: base.textTheme.bodyLarge?.copyWith(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: colors.content,
+          ),
+          subtitleTextStyle: base.textTheme.bodyMedium?.copyWith(
+            fontSize: 13,
+            color: colors.muted,
+            height: 1.3,
+          ),
+          leadingAndTrailingTextStyle: base.textTheme.bodyMedium?.copyWith(color: colors.muted),
+        ),
+        dividerTheme: base.dividerTheme.copyWith(
+          color: Colors.transparent,
+          thickness: 0,
+          space: 0,
+        ),
+      ),
+      child: child,
     );
   }
 }
