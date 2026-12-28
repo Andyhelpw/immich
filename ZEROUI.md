@@ -6,6 +6,11 @@
 - Immich 的服务端、Web、同步、备份、API 与业务逻辑保持与上游一致。
 - 构建完全在 GitHub Actions 中完成，不在本地构建。
 
+## 下载
+
+- APK（debug 签名）：<https://github.com/Andyhelpw/immich/releases/download/zeroui-v1/immich-zeroui-v1.apk>
+- 已通过 GitHub Actions 构建的提交：`b01b67f`
+
 ## 构建
 
 工作流：[`.github/workflows/zero-android.yml`](.github/workflows/zero-android.yml)
