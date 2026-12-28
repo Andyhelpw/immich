@@ -18,6 +18,8 @@ import 'package:immich_mobile/widgets/settings/networking_settings/networking_se
 import 'package:immich_mobile/widgets/settings/notification_setting.dart';
 import 'package:immich_mobile/widgets/settings/passkey_settings.dart';
 import 'package:immich_mobile/widgets/settings/preference_settings/preference_setting.dart';
+import 'package:immich_mobile/zeroui/pages/zero_settings_home_page.dart';
+import 'package:immich_mobile/zeroui/zero_theme.dart';
 import 'package:immich_ui/immich_ui.dart';
 
 enum SettingSection {
@@ -103,7 +105,16 @@ class _MobileLayout extends ConsumerWidget {
   const _MobileLayout();
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final List<Widget> settings = SettingSection.visible(ref)
+    final List<Widget> settings = [
+      SettingsCard(
+        icon: Icons.palette_outlined,
+        title: context.zeroT('theme_settings'),
+        subtitle: context.zeroT('zero_appearance_short'),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const ZeroSettingsHomePage()),
+        ),
+      ),
+      ...SettingSection.visible(ref)
         .expand(
           (setting) => setting == SettingSection.beta
               ? [
@@ -123,7 +134,8 @@ class _MobileLayout extends ConsumerWidget {
                   ),
                 ],
         )
-        .toList();
+        .toList(),
+    ];
     settings.add(
       SettingsCard(
         icon: Icons.auto_awesome_outlined,
@@ -149,6 +161,15 @@ class _TabletLayout extends HookConsumerWidget {
           flex: 2,
           child: CustomScrollView(
             slivers: [
+              SliverToBoxAdapter(
+                child: ListTile(
+                  title: Text(context.zeroT('theme_settings')),
+                  leading: const Icon(Icons.palette_outlined),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const ZeroSettingsHomePage()),
+                  ),
+                ),
+              ),
               ...SettingSection.visible(ref).map(
                 (s) => SliverToBoxAdapter(
                   child: ListTile(
