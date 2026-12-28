@@ -46,6 +46,7 @@ import 'package:immich_mobile/utils/fallback_localizations.dart';
 import 'package:immich_mobile/utils/licenses.dart';
 import 'package:immich_mobile/utils/migration.dart';
 import 'package:immich_mobile/wm_executor.dart';
+import 'package:immich_mobile/zeroui/zero_controller.dart';
 import 'package:immich_ui/immich_ui.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:logging/logging.dart';
@@ -83,6 +84,7 @@ void main() async {
 
 Future<void> initApp() async {
   await initializeDateFormatting();
+  await ZeroUiController.instance.load();
 
   if (Platform.isAndroid) {
     try {
@@ -99,6 +101,7 @@ Future<void> initApp() async {
 
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
+    unawaited(ZeroUiController.instance.appendCrashLog(details.exception, details.stack ?? StackTrace.current));
     log.severe(
       'FlutterError - Catch all',
       "$details\nException: ${details.exception}\nLibrary: ${details.library}\nContext: ${details.context}",
@@ -107,6 +110,7 @@ Future<void> initApp() async {
   };
 
   PlatformDispatcher.instance.onError = (error, stack) {
+    unawaited(ZeroUiController.instance.appendCrashLog(error, stack));
     log.severe('PlatformDispatcher - Catch all', error, stack);
     return true;
   };
@@ -322,7 +326,7 @@ class MainWidget extends StatelessWidget {
       useFallbackTranslations: true,
       fallbackLocale: defaultLocale,
       assetLoader: const CodegenLoader(),
-      child: const ImmichApp(),
+      child: ZeroUiScope(controller: ZeroUiController.instance, child: const ImmichApp()),
     );
   }
 }
