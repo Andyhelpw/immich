@@ -48,7 +48,6 @@ class ZeroLauncherTileService : TileService() {
         )
       startActivityAndCollapse(pendingIntent)
     } else {
-      @Suppress("DEPRECATION")
       startActivityAndCollapse(launchIntent)
     }
   }

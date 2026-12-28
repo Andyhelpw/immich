@@ -64,8 +64,6 @@ ColorScheme zeroApplyMiuixSurfaces(ColorScheme base, {required bool pureBlack}) 
       onSurfaceVariant: _zeroLightOnSurfaceVariant,
       outline: const Color(0xFFC7C7CE),
       outlineVariant: const Color(0xFFE3E3E8),
-      background: _zeroLightSurface,
-      onBackground: _zeroLightOnSurface,
       surfaceTint: Colors.transparent,
     );
   }
@@ -82,8 +80,6 @@ ColorScheme zeroApplyMiuixSurfaces(ColorScheme base, {required bool pureBlack}) 
     onSurfaceVariant: _zeroDarkOnSurfaceVariant,
     outline: const Color(0xFF3A3A3C),
     outlineVariant: const Color(0xFF2C2C2E),
-    background: _zeroDarkSurface,
-    onBackground: _zeroDarkOnSurface,
     surfaceTint: Colors.transparent,
   );
   if (pureBlack) {
@@ -98,12 +94,10 @@ ColorScheme zeroApplyPureBlack(ColorScheme base) {
   }
   return base.copyWith(
     surface: Colors.black,
-    background: Colors.black,
     surfaceDim: Colors.black,
     surfaceContainerLowest: Colors.black,
     surfaceContainerLow: Colors.black,
     surfaceContainer: Colors.black,
-    surfaceVariant: _darken(base.surfaceVariant),
     surfaceBright: _darken(base.surfaceBright),
     surfaceContainerHigh: _darken(base.surfaceContainerHigh),
     surfaceContainerHighest: _darken(base.surfaceContainerHighest),
