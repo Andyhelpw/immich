@@ -37,6 +37,8 @@ import 'package:immich_mobile/widgets/common/confirm_dialog.dart';
 import 'package:immich_mobile/widgets/common/immich_logo.dart';
 import 'package:immich_mobile/widgets/common/immich_title_text.dart';
 import 'package:immich_mobile/widgets/common/immich_toast.dart';
+import 'package:immich_mobile/zeroui/zero_components.dart';
+import 'package:immich_mobile/zeroui/zero_theme.dart';
 import 'package:immich_ui/immich_ui.dart';
 import 'package:logging/logging.dart';
 import 'package:openapi/api.dart';
@@ -77,7 +79,13 @@ class LoginForm extends HookConsumerWidget {
     final isPasskeyEnable = useState<bool>(false);
     final oAuthButtonLabel = useState<String>('OAuth');
     final logoAnimationController = useAnimationController(duration: const Duration(seconds: 60));
-    unawaited(logoAnimationController.repeat());
+    final reducedMotion = context.zeroReducedMotion;
+    useEffect(() {
+      if (!reducedMotion) {
+        unawaited(logoAnimationController.repeat());
+      }
+      return null;
+    }, [reducedMotion]);
     final serverInfo = ref.watch(serverInfoProvider);
     final warningMessage = useState<String?>(null);
     final loginFormKey = GlobalKey<FormState>();
@@ -599,39 +607,122 @@ class LoginForm extends HookConsumerWidget {
             ),
           );
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return SingleChildScrollView(
-          child: Center(
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 300),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(height: constraints.maxHeight / 5),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.end,
+    final t = context.zeroT;
+    final scheme = Theme.of(context).colorScheme;
+    return Stack(
+      children: [
+        const Positioned.fill(child: _ZeroLoginBackdrop()),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 400),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      GestureDetector(
-                        onDoubleTap: () => populateTestLoginInfo(),
-                        onLongPress: () => populateTestLoginInfo1(),
-                        child: RotationTransition(turns: logoAnimationController, child: const ImmichLogo()),
+                      SizedBox(height: constraints.maxHeight / 9),
+                      Center(
+                        child: GestureDetector(
+                          onDoubleTap: populateTestLoginInfo,
+                          onLongPress: populateTestLoginInfo1,
+                          child: Container(
+                            width: 88,
+                            height: 88,
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: scheme.surfaceContainer,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.12),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
+                            ),
+                            child: RotationTransition(turns: logoAnimationController, child: const ImmichLogo()),
+                          ),
+                        ),
                       ),
-                      const Padding(padding: EdgeInsets.only(top: 8.0, bottom: 16), child: ImmichTitleText()),
+                      const SizedBox(height: 16),
+                      Text(
+                        t('zero_welcome_title'),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: scheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        t('zero_welcome_subtitle'),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                      ),
+                      const SizedBox(height: 24),
+                      ZeroCard(
+                        margin: EdgeInsets.zero,
+                        padding: const EdgeInsets.all(18),
+                        child: Form(key: loginFormKey, child: serverSelectionOrLogin),
+                      ),
                     ],
                   ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
 
-                  // Note: This used to have an AnimatedSwitcher, but was removed
-                  // because of https://github.com/flutter/flutter/issues/120874
-                  Form(key: loginFormKey, child: serverSelectionOrLogin),
-                ],
+class _ZeroLoginBackdrop extends StatelessWidget {
+  const _ZeroLoginBackdrop();
+
+  Widget _blob(Color color, double size) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return IgnorePointer(
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    scheme.surface,
+                    scheme.primaryContainer.withValues(alpha: context.zeroIsDark ? 0.35 : 0.55),
+                    scheme.surface,
+                  ],
+                ),
               ),
             ),
           ),
-        );
-      },
+          Positioned(
+            top: -80,
+            right: -60,
+            child: _blob(scheme.primary.withValues(alpha: 0.18), 220),
+          ),
+          Positioned(
+            bottom: -60,
+            left: -70,
+            child: _blob(scheme.tertiary.withValues(alpha: 0.16), 260),
+          ),
+        ],
+      ),
     );
   }
 }

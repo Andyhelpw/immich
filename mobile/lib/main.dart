@@ -48,6 +48,7 @@ import 'package:immich_mobile/utils/migration.dart';
 import 'package:immich_mobile/wm_executor.dart';
 import 'package:immich_mobile/zeroui/zero_app_shell.dart';
 import 'package:immich_mobile/zeroui/zero_controller.dart';
+import 'package:immich_mobile/zeroui/zero_display.dart';
 import 'package:immich_mobile/zeroui/zero_theme.dart';
 import 'package:immich_ui/immich_ui.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -90,8 +91,8 @@ Future<void> initApp() async {
 
   if (Platform.isAndroid) {
     try {
-      await FlutterDisplayMode.setHighRefreshRate();
-      dPrint(() => "Enabled high refresh mode");
+      await zeroApplyRefreshRate(ZeroUiController.instance.settings.extras.refreshRate);
+      dPrint(() => "Applied ZeroUI refresh rate preference");
     } catch (e) {
       dPrint(() => "Error setting high refresh rate: $e");
     }

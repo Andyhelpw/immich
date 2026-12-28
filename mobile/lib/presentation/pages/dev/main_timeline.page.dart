@@ -5,6 +5,7 @@ import 'package:immich_mobile/presentation/widgets/feature_message/feature_messa
 import 'package:immich_mobile/presentation/widgets/memory/memory_lane.widget.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/timeline.widget.dart';
 import 'package:immich_mobile/providers/feature_message.provider.dart';
+import 'package:immich_mobile/zeroui/zero_home_header.dart';
 
 @RoutePage()
 class MainTimelinePage extends ConsumerStatefulWidget {
@@ -38,6 +39,11 @@ class _MainTimelinePageState extends ConsumerState<MainTimelinePage> {
 
   @override
   Widget build(BuildContext context) {
-    return const Timeline(topSliverWidget: SliverToBoxAdapter(child: MemoryLane()), showStorageIndicator: true);
+    return const Timeline(
+      topSliverWidget: SliverToBoxAdapter(
+        child: Column(children: [ZeroHomeHeader(), MemoryLane()]),
+      ),
+      showStorageIndicator: true,
+    );
   }
 }

@@ -1,0 +1,355 @@
+import 'dart:ui' show ImageFilter;
+
+import 'package:flutter/material.dart';
+import 'package:immich_mobile/zeroui/zero_components.dart';
+import 'package:immich_mobile/zeroui/zero_settings.dart';
+import 'package:immich_mobile/zeroui/zero_theme.dart';
+
+class ZeroNavBarItem {
+  const ZeroNavBarItem({
+    required this.label,
+    required this.icon,
+    required this.selectedIcon,
+    this.enabled = true,
+  });
+
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+  final bool enabled;
+}
+
+class ZeroBottomNavigationBar extends StatelessWidget {
+  const ZeroBottomNavigationBar({
+    super.key,
+    required this.items,
+    required this.selectedIndex,
+    required this.onSelected,
+  });
+
+  final List<ZeroNavBarItem> items;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.zero;
+    if (!context.zeroMiuix) {
+      return Material(
+        color: Colors.transparent,
+        child: NavigationBar(
+          selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
+          onDestinationSelected: onSelected,
+          destinations: [
+            for (final item in items)
+              NavigationDestination(
+                label: item.label,
+                enabled: item.enabled,
+                icon: Icon(item.icon),
+                selectedIcon: Icon(item.selectedIcon),
+              ),
+          ],
+        ),
+      );
+    }
+    final colors = ZeroColors.of(context);
+    final dark = context.zeroIsDark;
+    final labelMode = settings.extras.navLabels;
+    final showLabels = labelMode != ZeroNavLabelMode.iconOnly;
+    final glass = settings.glassMode != ZeroGlassMode.off;
+    final intensity = settings.glassIntensity / 100;
+    final blurSigma = switch (settings.glassMode) {
+      ZeroGlassMode.off => 0.0,
+      ZeroGlassMode.frosted => 12.0 * intensity,
+      ZeroGlassMode.liquid => 20.0 * intensity,
+      ZeroGlassMode.hyper => 28.0 * intensity,
+    };
+    final liquid = settings.glassMode == ZeroGlassMode.liquid || settings.glassMode == ZeroGlassMode.hyper;
+    final selectedColor = colors.content.withValues(alpha: dark ? 0.14 : 0.08);
+
+    Widget content = Container(
+      height: showLabels ? 66 : 58,
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: glass ? colors.card.withValues(alpha: settings.glassMode == ZeroGlassMode.frosted ? 0.7 : 0.58) : colors.card,
+        borderRadius: BorderRadius.circular(32),
+        border: glass
+            ? Border.all(color: Colors.white.withValues(alpha: liquid ? 0.3 : 0.16), width: 0.8)
+            : Border.all(color: colors.outline.withValues(alpha: 0.5), width: 0.6),
+        gradient: liquid && glass
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(alpha: settings.glassMode == ZeroGlassMode.hyper ? 0.22 : 0.16),
+                  Colors.transparent,
+                  Colors.white.withValues(alpha: 0.08),
+                ],
+              )
+            : null,
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < items.length; i++)
+            Expanded(
+              child: _ZeroNavButton(
+                item: items[i],
+                selected: i == selectedIndex,
+                labelMode: labelMode,
+                selectedColor: selectedColor,
+                onTap: items[i].enabled ? () => onSelected(i) : null,
+              ),
+            ),
+        ],
+      ),
+    );
+    if (glass) {
+      content = ClipRRect(
+        borderRadius: BorderRadius.circular(32),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+          child: content,
+        ),
+      );
+    }
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 380),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(32),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: dark ? 0.35 : 0.1),
+                    blurRadius: glass ? 22 : 14,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: content,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ZeroNavButton extends StatelessWidget {
+  const _ZeroNavButton({
+    required this.item,
+    required this.selected,
+    required this.labelMode,
+    required this.selectedColor,
+    required this.onTap,
+  });
+
+  final ZeroNavBarItem item;
+  final bool selected;
+  final ZeroNavLabelMode labelMode;
+  final Color selectedColor;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZeroColors.of(context);
+    final reduced = context.zeroReducedMotion;
+    final showLabel = labelMode == ZeroNavLabelMode.iconAndText ||
+        (labelMode == ZeroNavLabelMode.selectedOnly && selected);
+    final tint = item.enabled
+        ? (selected ? colors.content : colors.muted.withValues(alpha: 0.75))
+        : colors.muted.withValues(alpha: 0.3);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: item.label,
+      child: Tooltip(
+        message: item.label,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(26),
+            onTap: onTap == null
+                ? null
+                : () {
+                    zeroHaptic(context);
+                    onTap!();
+                  },
+            child: AnimatedContainer(
+              duration: reduced ? Duration.zero : const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              decoration: BoxDecoration(
+                color: selected ? selectedColor : Colors.transparent,
+                borderRadius: BorderRadius.circular(26),
+              ),
+              alignment: Alignment.center,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(selected ? item.selectedIcon : item.icon, size: showLabel ? 23 : 25, color: tint),
+                  if (showLabel) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500, color: tint),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ZeroNavigationRailView extends StatelessWidget {
+  const ZeroNavigationRailView({
+    super.key,
+    required this.items,
+    required this.selectedIndex,
+    required this.onSelected,
+  });
+
+  final List<ZeroNavBarItem> items;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.zero;
+    if (!context.zeroMiuix) {
+      final labelType = switch (settings.extras.navLabels) {
+        ZeroNavLabelMode.iconAndText => NavigationRailLabelType.all,
+        ZeroNavLabelMode.selectedOnly => NavigationRailLabelType.selected,
+        ZeroNavLabelMode.iconOnly => NavigationRailLabelType.none,
+      };
+      return SafeArea(
+        right: false,
+        child: NavigationRail(
+          selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
+          onDestinationSelected: onSelected,
+          labelType: labelType,
+          groupAlignment: 0,
+          destinations: [
+            for (final item in items)
+              NavigationRailDestination(
+                icon: Icon(item.icon),
+                selectedIcon: Icon(item.selectedIcon),
+                label: Text(item.label),
+                disabled: !item.enabled,
+              ),
+          ],
+        ),
+      );
+    }
+    final colors = ZeroColors.of(context);
+    final dark = context.zeroIsDark;
+    final selectedColor = colors.content.withValues(alpha: dark ? 0.14 : 0.08);
+    final labelMode = settings.extras.navLabels;
+    final glass = settings.glassMode != ZeroGlassMode.off;
+    final intensity = settings.glassIntensity / 100;
+    Widget rail = Container(
+      width: 72,
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: glass ? colors.card.withValues(alpha: 0.62) : colors.card,
+        borderRadius: BorderRadius.circular(32),
+        border: Border.all(color: colors.outline.withValues(alpha: 0.5), width: 0.6),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < items.length; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Semantics(
+                button: true,
+                selected: i == selectedIndex,
+                label: items[i].label,
+                child: Tooltip(
+                  message: items[i].label,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(22),
+                      onTap: items[i].enabled
+                          ? () {
+                              zeroHaptic(context);
+                              onSelected(i);
+                            }
+                          : null,
+                      child: AnimatedContainer(
+                        duration: context.zeroReducedMotion ? Duration.zero : const Duration(milliseconds: 200),
+                        width: 52,
+                        height: labelMode == ZeroNavLabelMode.iconOnly ? 50 : 58,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: i == selectedIndex ? selectedColor : Colors.transparent,
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              i == selectedIndex ? items[i].selectedIcon : items[i].icon,
+                              size: 24,
+                              color: i == selectedIndex
+                                  ? colors.content
+                                  : colors.muted.withValues(alpha: items[i].enabled ? 0.75 : 0.3),
+                            ),
+                            if (labelMode == ZeroNavLabelMode.iconAndText ||
+                                (labelMode == ZeroNavLabelMode.selectedOnly && i == selectedIndex)) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                items[i].label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 9.5,
+                                  color: i == selectedIndex ? colors.content : colors.muted,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+    if (glass) {
+      final sigma = intensity * (settings.glassMode == ZeroGlassMode.hyper ? 22 : 14);
+      rail = ClipRRect(
+        borderRadius: BorderRadius.circular(32),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+          child: rail,
+        ),
+      );
+    }
+    return SafeArea(
+      right: false,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: rail,
+        ),
+      ),
+    );
+  }
+}

@@ -131,6 +131,7 @@ class ZeroCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(16),
     this.margin = const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     this.radius,
+    this.color,
   });
 
   final Widget child;
@@ -138,6 +139,7 @@ class ZeroCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry margin;
   final double? radius;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -151,7 +153,8 @@ class ZeroCard extends StatelessWidget {
     final liquidShape = smooth
         ? ContinuousRectangleBorder(borderRadius: liquidBorderRadius, side: liquidSide)
         : RoundedRectangleBorder(borderRadius: liquidBorderRadius, side: liquidSide);
-    final glass = settings.hasBackground && settings.extras.bgCards != ZeroCardMaterial.solid;
+    final cardColor = color ?? colors.card;
+    final glass = settings.hasBackground && settings.extras.bgCards != ZeroCardMaterial.solid && color == null;
     final liquid = settings.extras.bgCards == ZeroCardMaterial.liquid || settings.extras.bgCards == ZeroCardMaterial.hyper;
     final intensity = settings.glassIntensity / 100;
     final blurSigma = switch (settings.extras.bgCards) {
@@ -169,7 +172,7 @@ class ZeroCard extends StatelessWidget {
           Positioned.fill(
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-              child: ColoredBox(color: colors.card.withValues(alpha: tintAlpha)),
+              child: ColoredBox(color: cardColor.withValues(alpha: tintAlpha)),
             ),
           ),
           if (liquid)
@@ -196,7 +199,7 @@ class ZeroCard extends StatelessWidget {
     return Padding(
       padding: margin,
       child: Material(
-        color: glass ? Colors.transparent : colors.card,
+        color: glass ? Colors.transparent : cardColor,
         shape: shape,
         clipBehavior: Clip.antiAlias,
         child: InkWell(onTap: onTap, customBorder: shape, child: content),

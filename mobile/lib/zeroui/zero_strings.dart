@@ -36,6 +36,8 @@ class ZeroStrings {
 }
 
 const Map<String, String> _en = {
+  'zero_welcome_title': 'Welcome to Immich',
+  'zero_welcome_subtitle': 'Self-hosted photo and video backup',
   'monet': 'Monet colors',
   'log_section': 'Log',
   'delete': 'Delete',
@@ -339,6 +341,8 @@ const Map<String, String> _en = {
 };
 
 const Map<String, String> _zh = {
+  'zero_welcome_title': '欢迎使用 Immich',
+  'zero_welcome_subtitle': '自托管照片与视频备份',
   'monet': '莫奈取色',
   'log_section': '日志',
   'delete': '删除',
@@ -642,6 +646,8 @@ const Map<String, String> _zh = {
 };
 
 const Map<String, String> _ru = {
+  'zero_welcome_title': 'Добро пожаловать в Immich',
+  'zero_welcome_subtitle': 'Самодоступное резервное копирование фото и видео',
   'monet': 'Цвета Monet',
   'log_section': 'Журнал',
   'delete': 'Удалить',

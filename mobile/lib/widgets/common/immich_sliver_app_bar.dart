@@ -21,6 +21,8 @@ import 'package:immich_mobile/routing/router.dart';
 import 'package:immich_mobile/widgets/asset_viewer/cast_dialog.dart';
 import 'package:immich_mobile/widgets/common/app_bar_dialog/app_bar_dialog.dart';
 import 'package:immich_mobile/widgets/common/user_circle_avatar.dart';
+import 'package:immich_mobile/zeroui/zero_settings.dart';
+import 'package:immich_mobile/zeroui/zero_theme.dart';
 
 class ImmichSliverAppBar extends ConsumerWidget {
   final List<Widget>? actions;
@@ -47,6 +49,7 @@ class ImmichSliverAppBar extends ConsumerWidget {
     final isCasting = ref.watch(castProvider.select((c) => c.isCasting));
     final isReadonlyModeEnabled = ref.watch(readonlyModeProvider);
     final isMultiSelectEnabled = ref.watch(multiSelectProvider.select((s) => s.isEnabled));
+    final miuix = context.zeroMiuix;
 
     return SliverIgnorePointer(
       ignoring: isMultiSelectEnabled,
@@ -54,18 +57,20 @@ class ImmichSliverAppBar extends ConsumerWidget {
         duration: Durations.medium1,
         opacity: isMultiSelectEnabled ? 0 : 1,
         sliver: SliverAppBar(
-          backgroundColor: context.colorScheme.surface,
+          backgroundColor: context.zero.hasBackground ? Colors.transparent : context.colorScheme.surface,
           surfaceTintColor: context.colorScheme.surfaceTint,
           elevation: 0,
-          scrolledUnderElevation: 1.0,
+          scrolledUnderElevation: miuix ? 0 : 1.0,
           floating: floating,
           pinned: pinned,
           snap: snap,
           expandedHeight: expandedHeight,
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(bottom: Radius.circular(5))),
+          shape: miuix
+              ? null
+              : const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(bottom: Radius.circular(5))),
           automaticallyImplyLeading: false,
           centerTitle: false,
-          title: title ?? const _ImmichLogoWithText(),
+          title: title ?? const _ZeroHomeTitle(),
           actions: [
             const _SyncStatusIndicator(),
             if (isCasting && !isReadonlyModeEnabled)
@@ -96,6 +101,36 @@ class _ImmichLogoWithText extends StatelessWidget {
       height: 40,
     ),
   );
+}
+
+class _ZeroHomeTitle extends StatelessWidget {
+  const _ZeroHomeTitle();
+
+  @override
+  Widget build(BuildContext context) {
+    final style = context.zero.extras.homeTitle;
+    if (style == ZeroHomeTitle.hidden) {
+      return const SizedBox.shrink();
+    }
+    if (style == ZeroHomeTitle.greeting) {
+      final hour = DateTime.now().hour;
+      final key = hour >= 5 && hour <= 10
+          ? 'greeting_morning'
+          : hour >= 11 && hour <= 12
+          ? 'greeting_noon'
+          : hour >= 13 && hour <= 17
+          ? 'greeting_afternoon'
+          : 'greeting_evening';
+      return Text(
+        context.zeroT(key),
+        style: context.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: context.colorScheme.onSurface,
+        ),
+      );
+    }
+    return const _ImmichLogoWithText();
+  }
 }
 
 class _ProfileIndicator extends ConsumerWidget {

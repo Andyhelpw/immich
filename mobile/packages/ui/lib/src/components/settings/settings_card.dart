@@ -12,25 +12,23 @@ class SettingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      padding: const EdgeInsets.symmetric(horizontal: 12.0),
       child: Card(
         elevation: 0,
         clipBehavior: Clip.antiAlias,
-        color: context.colorScheme.surfaceContainer,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
-        margin: const EdgeInsets.symmetric(vertical: 4.0),
+        margin: const EdgeInsets.symmetric(vertical: 5.0),
         child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16.0),
-          leading: Container(
-            decoration: BoxDecoration(
-              borderRadius: const BorderRadius.all(Radius.circular(16)),
-              color: context.isDarkTheme ? Colors.black26 : Colors.white.withAlpha(100),
-            ),
-            padding: const EdgeInsets.all(16.0),
-            child: Icon(icon, color: context.primaryColor),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+          minVerticalPadding: 10,
+          leading: Icon(icon, color: context.colorScheme.onSurface, size: 24),
+          title: Text(
+            title,
+            style: context.textTheme.bodyLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
           ),
-          title: Text(title, style: context.textTheme.titleMedium!.copyWith(color: context.primaryColor)),
-          subtitle: Text(subtitle, style: context.textTheme.bodyMedium),
+          subtitle: Text(
+            subtitle,
+            style: context.textTheme.bodyMedium?.copyWith(color: context.colorScheme.onSurfaceVariant, height: 1.3),
+          ),
           onTap: onTap,
         ),
       ),

@@ -9,13 +9,20 @@ import 'package:immich_mobile/domain/utils/event_stream.dart';
 import 'package:immich_mobile/extensions/build_context_extensions.dart';
 import 'package:immich_mobile/generated/translations.g.dart';
 import 'package:immich_mobile/presentation/pages/search/paginated_search.provider.dart';
-import 'package:immich_mobile/providers/haptic_feedback.provider.dart';
 import 'package:immich_mobile/providers/infrastructure/album.provider.dart';
 import 'package:immich_mobile/providers/infrastructure/memory.provider.dart';
 import 'package:immich_mobile/providers/infrastructure/readonly_mode.provider.dart';
 import 'package:immich_mobile/providers/search/search_input_focus.provider.dart';
 import 'package:immich_mobile/providers/tab.provider.dart';
 import 'package:immich_mobile/routing/router.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:immich_mobile/zeroui/zero_app_shell.dart';
+import 'package:immich_mobile/zeroui/zero_components.dart';
+import 'package:immich_mobile/zeroui/zero_controller.dart';
+import 'package:immich_mobile/zeroui/zero_nav_bar.dart';
+import 'package:immich_mobile/zeroui/zero_settings.dart';
+import 'package:immich_mobile/zeroui/zero_theme.dart';
+import 'package:immich_mobile/zeroui/zero_update.dart';
 
 @RoutePage()
 class TabShellPage extends ConsumerStatefulWidget {
@@ -26,78 +33,160 @@ class TabShellPage extends ConsumerStatefulWidget {
 }
 
 class _TabShellPageState extends ConsumerState<TabShellPage> {
+  static const _routeTabs = [
+    ZeroNavTab.timeline,
+    ZeroNavTab.search,
+    ZeroNavTab.albums,
+    ZeroNavTab.library,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _autoCheckForUpdate());
+  }
+
+  Future<void> _autoCheckForUpdate() async {
+    final settings = ZeroUiController.instance.settings;
+    if (!settings.autoCheckUpdate) {
+      return;
+    }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (now - settings.lastUpdateCheck < const Duration(hours: 6).inMilliseconds) {
+      return;
+    }
+    final result = await zeroCheckForUpdates();
+    if (!mounted) {
+      return;
+    }
+    ZeroUiController.instance.update(
+      (current) => current.copyWith(lastUpdateCheck: DateTime.now().millisecondsSinceEpoch),
+    );
+    if (result.failed || !result.available) {
+      return;
+    }
+    final t = context.zeroT;
+    final open = await showZeroPanel<bool>(
+      context,
+      title: t('update_available'),
+      builder: (panelContext) {
+        final colors = ZeroColors.of(panelContext);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              result.latestVersion,
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: colors.content),
+            ),
+            if (result.notes.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 220),
+                child: SingleChildScrollView(
+                  child: SelectableText(
+                    result.notes,
+                    style: TextStyle(fontSize: 13, height: 1.45, color: colors.muted),
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                ZeroButton(label: t('cancel'), filled: false, onTap: () => Navigator.of(panelContext).pop(false)),
+                const SizedBox(width: 8),
+                ZeroButton(label: t('update_action'), onTap: () => Navigator.of(panelContext).pop(true)),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+    if (open == true) {
+      launchUrl(Uri.parse(result.url), mode: LaunchMode.externalApplication);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isScreenLandscape = context.orientation == Orientation.landscape;
     final isReadonlyModeEnabled = ref.watch(readonlyModeProvider);
-
-    final navigationDestinations = [
-      NavigationDestination(
-        label: context.t.photos,
-        icon: const Icon(Icons.photo_library_outlined),
-        selectedIcon: Icon(Icons.photo_library, color: context.primaryColor),
-      ),
-      NavigationDestination(
-        label: context.t.search,
-        icon: const Icon(Icons.search_rounded),
-        selectedIcon: Icon(Icons.search, color: context.primaryColor),
-        enabled: !isReadonlyModeEnabled,
-      ),
-      NavigationDestination(
-        label: context.t.albums,
-        icon: const Icon(Icons.photo_album_outlined),
-        selectedIcon: Icon(Icons.photo_album_rounded, color: context.primaryColor),
-        enabled: !isReadonlyModeEnabled,
-      ),
-      NavigationDestination(
-        label: context.t.library$,
-        icon: const Icon(Icons.space_dashboard_outlined),
-        selectedIcon: Icon(Icons.space_dashboard_rounded, color: context.primaryColor),
-        enabled: !isReadonlyModeEnabled,
-      ),
+    final settings = context.zero;
+    final extras = settings.extras;
+    final visibleTabs = settings.navLayout().order;
+    final labels = <ZeroNavTab, String>{
+      ZeroNavTab.timeline: context.t.photos,
+      ZeroNavTab.search: context.t.search,
+      ZeroNavTab.albums: context.t.albums,
+      ZeroNavTab.library: context.t.library$,
+    };
+    final icons = <ZeroNavTab, (IconData, IconData)>{
+      ZeroNavTab.timeline: (Icons.photo_library_outlined, Icons.photo_library),
+      ZeroNavTab.search: (Icons.search_rounded, Icons.search),
+      ZeroNavTab.albums: (Icons.photo_album_outlined, Icons.photo_album_rounded),
+      ZeroNavTab.library: (Icons.space_dashboard_outlined, Icons.space_dashboard_rounded),
+    };
+    final navItems = [
+      for (final tab in visibleTabs)
+        ZeroNavBarItem(
+          label: labels[tab] ?? tab.defaultLabel,
+          icon: icons[tab]!.$1,
+          selectedIcon: icons[tab]!.$2,
+          enabled: tab == ZeroNavTab.timeline || !isReadonlyModeEnabled,
+        ),
     ];
-
-    Widget navigationRail(TabsRouter tabsRouter) {
-      return NavigationRail(
-        destinations: navigationDestinations
-            .map(
-              (e) => NavigationRailDestination(
-                icon: e.icon,
-                label: Text(e.label),
-                selectedIcon: e.selectedIcon,
-                disabled: !e.enabled,
-              ),
-            )
-            .toList(),
-        onDestinationSelected: (index) => _onNavigationSelected(tabsRouter, index, ref),
-        selectedIndex: tabsRouter.activeIndex,
-        labelType: NavigationRailLabelType.all,
-        groupAlignment: 0.0,
-      );
-    }
 
     return AutoTabsRouter(
       routes: const [MainTimelineRoute(), SearchRoute(), AlbumsRoute(), LibraryRoute()],
-      duration: const Duration(milliseconds: 600),
+      duration: context.zeroReducedMotion ? Duration.zero : const Duration(milliseconds: 300),
       transitionBuilder: (context, child, animation) => FadeTransition(opacity: animation, child: child),
       builder: (context, child) {
         final tabsRouter = AutoTabsRouter.of(context);
+        var selectedIndex = visibleTabs.indexWhere((tab) => _routeTabs.indexOf(tab) == tabsRouter.activeIndex);
+        if (selectedIndex < 0) {
+          selectedIndex = 0;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (tabsRouter.activeIndex != kPhotoTabIndex) {
+              tabsRouter.setActiveIndex(kPhotoTabIndex);
+            }
+          });
+        }
+
+        void onSelected(int visibleIndex) {
+          final routeIndex = _routeTabs.indexOf(visibleTabs[visibleIndex]);
+          _onNavigationSelected(tabsRouter, routeIndex, ref);
+        }
+
+        final wideLayout = MediaQuery.sizeOf(context).width >= 600 && extras.wideNav == ZeroWideNav.rail;
+        final homeBackground = settings.hasBackground && extras.bgScope == ZeroBackgroundScope.home;
+        final scaffold = Scaffold(
+          backgroundColor: homeBackground ? Colors.transparent : null,
+          resizeToAvoidBottomInset: false,
+          body: wideLayout
+              ? Row(
+                  children: [
+                    ZeroNavigationRailView(items: navItems, selectedIndex: selectedIndex, onSelected: onSelected),
+                    Expanded(child: child),
+                  ],
+                )
+              : child,
+          bottomNavigationBar: wideLayout
+              ? null
+              : _BottomNavigationBar(items: navItems, selectedIndex: selectedIndex, onSelected: onSelected),
+        );
         return PopScope(
-          canPop: tabsRouter.activeIndex == 0,
-          onPopInvokedWithResult: (didPop, _) => !didPop ? tabsRouter.setActiveIndex(0) : null,
-          child: Scaffold(
-            resizeToAvoidBottomInset: false,
-            body: isScreenLandscape
-                ? Row(
-                    children: [
-                      navigationRail(tabsRouter),
-                      const VerticalDivider(),
-                      Expanded(child: child),
-                    ],
-                  )
-                : child,
-            bottomNavigationBar: _BottomNavigationBar(tabsRouter: tabsRouter, destinations: navigationDestinations),
-          ),
+          canPop: tabsRouter.activeIndex == kPhotoTabIndex,
+          onPopInvokedWithResult: (didPop, _) => !didPop ? tabsRouter.setActiveIndex(kPhotoTabIndex) : null,
+          child: homeBackground
+              ? Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ZeroBackgroundImage(settings: settings, filePath: settings.homeBackground),
+                    scaffold,
+                  ],
+                )
+              : scaffold,
         );
       },
     );
@@ -128,16 +217,16 @@ void _onNavigationSelected(TabsRouter router, int index, WidgetRef ref) {
     unawaited(ref.read(remoteAlbumProvider.notifier).refresh());
   }
 
-  ref.read(hapticFeedbackProvider.notifier).selectionClick();
   router.setActiveIndex(index);
   ref.read(tabProvider.notifier).state = TabEnum.values[index];
 }
 
 class _BottomNavigationBar extends ConsumerStatefulWidget {
-  const _BottomNavigationBar({required this.tabsRouter, required this.destinations});
+  const _BottomNavigationBar({required this.items, required this.selectedIndex, required this.onSelected});
 
-  final List<Widget> destinations;
-  final TabsRouter tabsRouter;
+  final List<ZeroNavBarItem> items;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
 
   @override
   ConsumerState createState() => _BottomNavigationBarState();
@@ -167,16 +256,10 @@ class _BottomNavigationBarState extends ConsumerState<_BottomNavigationBar> {
 
   @override
   Widget build(BuildContext context) {
-    final isScreenLandscape = context.orientation == Orientation.landscape;
-
-    if (isScreenLandscape || hideNavigationBar) {
+    if (hideNavigationBar) {
       return const SizedBox.shrink();
     }
 
-    return NavigationBar(
-      selectedIndex: widget.tabsRouter.activeIndex,
-      onDestinationSelected: (index) => _onNavigationSelected(widget.tabsRouter, index, ref),
-      destinations: widget.destinations,
-    );
+    return ZeroBottomNavigationBar(items: widget.items, selectedIndex: widget.selectedIndex, onSelected: widget.onSelected);
   }
 }
