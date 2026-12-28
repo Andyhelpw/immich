@@ -31,6 +31,35 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Cache Mise toolchain
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.local/share/mise
+          key: zero-mise-${{ runner.os }}-${{ hashFiles('mise.lock', 'mise.toml', 'mobile/mise.toml') }}
+          restore-keys: |
+            zero-mise-${{ runner.os }}-
+
+      - name: Cache Pub packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.pub-cache
+          key: zero-pub-${{ runner.os }}-${{ hashFiles('mobile/pubspec.lock') }}
+          restore-keys: |
+            zero-pub-${{ runner.os }}-
+
+      - name: Cache Rust toolchain and crates
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.rustup/toolchains
+          key: zero-rust-${{ runner.os }}-${{ hashFiles('native/Cargo.lock', 'native/crates/native_core_ffi/rust-toolchain.toml') }}
+          restore-keys: |
+            zero-rust-${{ runner.os }}-
+
       - name: Setup Mise
         uses: immich-app/devtools/actions/use-mise@629baec27565830046eb5b8ae70fbed4724ee3f5 # use-mise-action-v3.2.6
         with:
@@ -43,12 +72,11 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-            ~/.android/sdk
             mobile/android/.gradle
             mobile/android/.cxx
-          key: zero-android-gradle-${{ runner.os }}-${{ hashFiles('mobile/pubspec.lock') }}
+          key: zero-gradle-v2-${{ runner.os }}-${{ hashFiles('mobile/pubspec.lock', 'mobile/android/app/build.gradle', 'mobile/android/build.gradle', 'mobile/android/settings.gradle') }}
           restore-keys: |
-            zero-android-gradle-${{ runner.os }}-
+            zero-gradle-v2-${{ runner.os }}-
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
