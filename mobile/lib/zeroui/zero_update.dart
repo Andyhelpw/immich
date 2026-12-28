@@ -68,7 +68,7 @@ Future<ZeroUpdateInfo> zeroCheckForUpdates() async {
     final response = await http
         .get(
           Uri.parse('https://api.github.com/repos/$kZeroUpdateRepo/releases/latest'),
-          headers: const {'Accept': 'application/vnd.github+json', 'User-Agent': 'Immich-ZeroUI'};
+          headers: const {'Accept': 'application/vnd.github+json', 'User-Agent': 'Immich-ZeroUI'},
         )
         .timeout(const Duration(seconds: 20));
     if (response.statusCode == 404) {
