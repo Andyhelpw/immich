@@ -480,7 +480,7 @@ class ZeroThemePage extends ConsumerWidget {
 
 Future<void> _shareAppearance(BuildContext context, WidgetRef ref, ThemeMode themeMode) async {
   final t = context.zeroT;
-  final code = ZeroAppearanceCode.export(context.zero.settings, themeMode.name);
+  final code = ZeroAppearanceCode.export(context.zero, themeMode.name);
   var copied = false;
   await showZeroPanel<void>(
     context,
@@ -581,7 +581,7 @@ Future<void> _applyAppearance(BuildContext context, WidgetRef ref, ThemeMode the
                   ZeroButton(
                     label: t('apply_appearance_action'),
                     onTap: () {
-                      final applied = ZeroAppearanceCode.apply(context.zero.settings, textController.text);
+                      final applied = ZeroAppearanceCode.apply(context.zero, textController.text);
                       if (applied == null) {
                         setState(() => error = t('zero_invalid_code'));
                         return;

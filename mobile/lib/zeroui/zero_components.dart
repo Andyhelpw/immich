@@ -705,7 +705,7 @@ Future<T?> showZeroPanel<T>(
                     ),
                     const SizedBox(height: 14),
                     ConstrainedBox(
-                      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).size.height * 0.65),
+                      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.65),
                       child: SingleChildScrollView(child: Builder(builder: builder)),
                     ),
                   ],
@@ -745,7 +745,7 @@ Future<T?> showZeroPanel<T>(
                 ),
                 const SizedBox(height: 14),
                 ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(dialogContext).size.height * 0.65),
+                  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(dialogContext).height * 0.65),
                   child: SingleChildScrollView(child: Builder(builder: builder)),
                 ),
               ],
