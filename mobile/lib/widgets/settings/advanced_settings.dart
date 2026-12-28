@@ -71,9 +71,7 @@ class AdvancedSettings extends HookConsumerWidget {
         title: context.t.advanced_settings_troubleshooting_title,
         subtitle: context.t.advanced_settings_troubleshooting_subtitle,
       ),
-      if (isManageMediaSupported.value)
-        Column(
-          children: [
+      if (isManageMediaSupported.value) ...[
             SettingsSwitchListTile(
               enabled: true,
               valueNotifier: manageLocalMediaAndroid,
@@ -99,8 +97,7 @@ class AdvancedSettings extends HookConsumerWidget {
                 manageMediaAndroidPermission.value = result;
               },
             ),
-          ],
-        ),
+      ],
       SettingsSliderListTile(
         text: context.t.advanced_settings_log_level_title(level: logLevel),
         valueNotifier: levelId,

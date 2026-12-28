@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:immich_mobile/generated/translations.g.dart';
 import 'package:immich_mobile/widgets/settings/beta_sync_settings/sync_status_and_actions.dart';
+import 'package:immich_mobile/zeroui/zero_components.dart';
 
 @RoutePage()
 class SyncStatusPage extends StatelessWidget {
@@ -20,7 +21,10 @@ class SyncStatusPage extends StatelessWidget {
         ),
         centerTitle: false,
       ),
-      body: const SyncStatusAndActions(),
+      body: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 8),
+        child: ZeroSettingsTheme(child: SyncStatusAndActions()),
+      ),
     );
   }
 }

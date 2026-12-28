@@ -19,6 +19,7 @@ import 'package:immich_mobile/widgets/settings/notification_setting.dart';
 import 'package:immich_mobile/widgets/settings/passkey_settings.dart';
 import 'package:immich_mobile/widgets/settings/preference_settings/preference_setting.dart';
 import 'package:immich_mobile/zeroui/pages/zero_settings_home_page.dart';
+import 'package:immich_mobile/zeroui/zero_components.dart';
 import 'package:immich_mobile/zeroui/zero_theme.dart';
 import 'package:immich_ui/immich_ui.dart';
 
@@ -209,7 +210,10 @@ class SettingsSubPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(centerTitle: false, title: Text(section.title(context.t))),
-      body: section.widget,
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: ZeroSettingsTheme(child: section.widget),
+      ),
     );
   }
 }

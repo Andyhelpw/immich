@@ -21,7 +21,9 @@ class SettingListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: ListTile(
       title: Text(title, style: context.textTheme.bodyLarge!.copyWith(fontWeight: FontWeight.w500, height: 1.5)),
       subtitle: subtitle != null
           ? Text(
@@ -33,6 +35,7 @@ class SettingListTile extends StatelessWidget {
       trailing: trailing,
       onTap: onTap,
       contentPadding: contentPadding,
+    ),
     );
   }
 }

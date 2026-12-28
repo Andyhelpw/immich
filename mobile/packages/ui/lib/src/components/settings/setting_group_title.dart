@@ -13,7 +13,7 @@ class SettingGroupTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: contentPadding ?? const EdgeInsets.only(left: 20.0, right: 20.0, bottom: 8.0),
+      padding: contentPadding ?? const EdgeInsets.fromLTRB(14.0, 16.0, 14.0, 8.0),
       child: Column(
         children: [
           Row(

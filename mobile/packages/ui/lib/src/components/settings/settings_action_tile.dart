@@ -27,7 +27,9 @@ class SettingsActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return ListTile(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: ListTile(
       isThreeLine: true,
       onTap: onActionTap,
       titleAlignment: ListTileTitleAlignment.center,
@@ -67,7 +69,8 @@ class SettingsActionTile extends StatelessWidget {
         ),
       ),
       trailing: Icon(Icons.arrow_forward_ios, size: 16, color: theme.colorScheme.onSurfaceVariant),
-      contentPadding: contentPadding ?? const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
+      contentPadding: contentPadding ?? const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+    ),
     );
   }
 }

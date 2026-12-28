@@ -26,8 +26,10 @@ class SettingsButtonListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       horizontalTitleGap: 20,
       isThreeLine: true,
       leading: Icon(icon, color: iconColor),
@@ -46,6 +48,7 @@ class SettingsButtonListTile extends StatelessWidget {
           child ?? ElevatedButton(onPressed: onButtonTap, child: Text(buttonText)),
         ],
       ),
+    ),
     );
   }
 }

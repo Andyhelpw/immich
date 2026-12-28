@@ -25,8 +25,10 @@ class SettingsSliderListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       dense: true,
       title: Text(text, style: context.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
       subtitle: Slider(
@@ -39,6 +41,7 @@ class SettingsSliderListTile extends StatelessWidget {
         label: label ?? "${valueNotifier.value}",
         activeColor: context.primaryColor,
       ),
+    ),
     );
   }
 }

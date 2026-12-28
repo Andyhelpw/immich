@@ -11,7 +11,7 @@ class CustomProxyHeaderSettings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       dense: true,
       title: Text(
         context.t.advanced_settings_proxy_headers_title,

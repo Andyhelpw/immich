@@ -141,7 +141,9 @@ class PrimaryColorSetting extends HookConsumerWidget {
       );
     }
 
-    return ListTile(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: ListTile(
       onTap: () => showModalBottomSheet(
         context: context,
         isScrollControlled: true,
@@ -178,6 +180,7 @@ class PrimaryColorSetting extends HookConsumerWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }

@@ -37,13 +37,15 @@ class SettingsSwitchListTile extends StatelessWidget {
       onChanged?.call(value);
     }
 
-    return SwitchListTile.adaptive(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: SwitchListTile.adaptive(
       contentPadding: contentPadding,
       selectedTileColor: enabled ? null : context.themeData.disabledColor,
       value: valueNotifier.value,
       onChanged: onSwitchChanged,
       activeThumbColor: enabled ? context.primaryColor : context.themeData.disabledColor,
-      dense: true,
+      dense: false,
       secondary: icon != null ? Icon(icon, color: valueNotifier.value ? context.primaryColor : null) : null,
       title: Text(
         title,
@@ -65,6 +67,7 @@ class SettingsSwitchListTile extends StatelessWidget {
                   ),
             )
           : null,
+    ),
     );
   }
 }

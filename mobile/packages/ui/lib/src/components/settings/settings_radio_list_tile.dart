@@ -23,13 +23,16 @@ class SettingsRadioListTile<T> extends StatelessWidget {
       child: Column(
         children: groups
             .map(
-              (g) => RadioListTile<T>(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                dense: true,
-                activeColor: context.primaryColor,
-                title: Text(g.title, style: context.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
-                value: g.value,
-                controlAffinity: ListTileControlAffinity.trailing,
+              (g) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: RadioListTile<T>(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  dense: true,
+                  activeColor: context.primaryColor,
+                  title: Text(g.title, style: context.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
+                  value: g.value,
+                  controlAffinity: ListTileControlAffinity.trailing,
+                ),
               ),
             )
             .toList(),
