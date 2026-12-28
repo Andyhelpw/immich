@@ -1,11 +1,84 @@
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:immich_mobile/zeroui/zero_app_shell.dart';
+import 'package:immich_mobile/zeroui/zero_background.dart';
 import 'package:immich_mobile/zeroui/zero_controller.dart';
 import 'package:immich_mobile/zeroui/zero_settings.dart';
 import 'package:immich_mobile/zeroui/zero_theme.dart';
+
+class ZeroCheckRing extends StatelessWidget {
+  const ZeroCheckRing({
+    super.key,
+    this.size = 24,
+    required this.color,
+    this.showCheck = true,
+    this.showCross = false,
+  });
+
+  final double size;
+  final Color color;
+  final bool showCheck;
+  final bool showCross;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(
+        painter: _ZeroCheckRingPainter(
+          color: color,
+          showCheck: showCheck,
+          showCross: showCross,
+        ),
+      ),
+    );
+  }
+}
+
+class _ZeroCheckRingPainter extends CustomPainter {
+  const _ZeroCheckRingPainter({required this.color, required this.showCheck, required this.showCross});
+
+  final Color color;
+  final bool showCheck;
+  final bool showCross;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 24.0;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2 * scale
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawCircle(Offset(12 * scale, 12 * scale), 9 * scale, paint);
+    if (showCheck) {
+      final path = Path()
+        ..moveTo(8 * scale, 12.4 * scale)
+        ..lineTo(10.8 * scale, 15.2 * scale)
+        ..lineTo(16 * scale, 9.4 * scale);
+      canvas.drawPath(path, paint);
+    }
+    if (showCross) {
+      final path = Path()
+        ..moveTo(8.6 * scale, 8.6 * scale)
+        ..lineTo(15.4 * scale, 15.4 * scale)
+        ..moveTo(15.4 * scale, 8.6 * scale)
+        ..lineTo(8.6 * scale, 15.4 * scale);
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ZeroCheckRingPainter oldDelegate) {
+    return oldDelegate.color != color ||
+        oldDelegate.showCheck != showCheck ||
+        oldDelegate.showCross != showCross;
+  }
+}
 
 class ZeroColors {
   const ZeroColors({
@@ -159,9 +232,9 @@ class ZeroCard extends StatelessWidget {
     final liquid = settings.extras.bgCards == ZeroCardMaterial.liquid || settings.extras.bgCards == ZeroCardMaterial.hyper;
     final intensity = settings.glassIntensity / 100;
     final blurSigma = switch (settings.extras.bgCards) {
-      ZeroCardMaterial.blur => 10.0 * intensity,
-      ZeroCardMaterial.liquid => 18.0 * intensity,
-      ZeroCardMaterial.hyper => 24.0 * intensity,
+      ZeroCardMaterial.blur => 6.0 * intensity,
+      ZeroCardMaterial.liquid => 10.0 * intensity,
+      ZeroCardMaterial.hyper => 14.0 * intensity,
       ZeroCardMaterial.solid => 0.0,
     };
     final tintAlpha = settings.extras.bgCards == ZeroCardMaterial.blur ? 0.74 : 0.62;
@@ -430,7 +503,7 @@ class ZeroArrowRow extends StatelessWidget {
   }
 }
 
-class ZeroOptionRow<T> extends StatelessWidget {
+class ZeroOptionRow<T> extends StatefulWidget {
   const ZeroOptionRow({
     super.key,
     required this.title,
@@ -453,25 +526,192 @@ class ZeroOptionRow<T> extends StatelessWidget {
   final bool enabled;
 
   @override
-  Widget build(BuildContext context) {
-    return ZeroArrowRow(
-      title: title,
-      summary: summary,
-      icon: icon,
-      enabled: enabled,
-      value: labelOf(selected),
-      onTap: () async {
-        final result = await showZeroOptionPicker<T>(
-          context,
-          title: title,
-          values: values,
-          selected: selected,
-          labelOf: labelOf,
+  State<ZeroOptionRow<T>> createState() => _ZeroOptionRowState<T>();
+}
+
+class _ZeroOptionRowState<T> extends State<ZeroOptionRow<T>> {
+  OverlayEntry? _entry;
+
+  @override
+  void dispose() {
+    _close();
+    super.dispose();
+  }
+
+  void _close() {
+    _entry?.remove();
+    _entry = null;
+  }
+
+  void _open() {
+    if (!widget.enabled || widget.values.isEmpty) {
+      return;
+    }
+    _close();
+    final box = context.findRenderObject() as RenderBox?;
+    final overlay = Overlay.of(context, rootOverlay: true);
+    if (box == null || !box.hasSize) {
+      return;
+    }
+    final media = MediaQuery.of(context);
+    final origin = box.localToGlobal(Offset.zero);
+    final rowSize = box.size;
+    final itemHeight = 48.0;
+    final menuWidth = math.min(220.0, media.size.width - 24);
+    final menuHeight = math.min(widget.values.length * itemHeight + 16, media.size.height * 0.6);
+    final spaceBelow = media.size.height - media.padding.bottom - (origin.dy + rowSize.height);
+    final openAbove = spaceBelow < menuHeight + 8 && origin.dy > menuHeight;
+    final topLimit = media.padding.top + 8;
+    final bottomLimit = media.size.height - media.padding.bottom - menuHeight - 8;
+    var top = openAbove ? origin.dy - menuHeight - 6 : origin.dy + rowSize.height + 6;
+    if (bottomLimit >= topLimit) {
+      top = top.clamp(topLimit, bottomLimit).toDouble();
+    } else {
+      top = topLimit;
+    }
+    var left = origin.dx + rowSize.width - menuWidth;
+    left = left.clamp(12.0, math.max(12.0, media.size.width - menuWidth - 12)).toDouble();
+    _entry = OverlayEntry(
+      builder: (overlayContext) {
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _close,
+                child: const SizedBox.expand(),
+              ),
+            ),
+            Positioned(
+              left: left,
+              top: top,
+              width: menuWidth,
+              child: _ZeroOptionMenu<T>(
+                values: widget.values,
+                selected: widget.selected,
+                labelOf: widget.labelOf,
+                onSelected: (value) {
+                  _close();
+                  if (value != widget.selected) {
+                    widget.onChanged(value);
+                  }
+                },
+              ),
+            ),
+          ],
         );
-        if (result != null && result != selected) {
-          onChanged(result);
-        }
       },
+    );
+    overlay.insert(_entry!);
+    zeroHaptic(context, impact: true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZeroColors.of(context);
+    return ZeroListRow(
+      title: widget.title,
+      summary: widget.summary,
+      icon: widget.icon,
+      enabled: widget.enabled,
+      onTap: _open,
+      endActions: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            widget.labelOf(widget.selected),
+            style: TextStyle(
+              fontSize: 14,
+              color: colors.muted.withValues(alpha: widget.enabled ? 1 : 0.5),
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(width: 2),
+          Icon(
+            Icons.unfold_more_rounded,
+            size: 20,
+            color: colors.muted.withValues(alpha: widget.enabled ? 1 : 0.5),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ZeroOptionMenu<T> extends StatelessWidget {
+  const _ZeroOptionMenu({required this.values, required this.selected, required this.labelOf, required this.onSelected});
+
+  final List<T> values;
+  final T selected;
+  final String Function(T value) labelOf;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZeroColors.of(context);
+    final radius = BorderRadius.circular(20);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: context.zeroIsDark ? 0.45 : 0.16),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ZeroGlassSurface(
+        borderRadius: radius,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 320),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final value in values)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    child: Material(
+                      color: value == selected ? colors.accent.withValues(alpha: 0.14) : Colors.transparent,
+                      borderRadius: BorderRadius.circular(14),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () {
+                          zeroHaptic(context);
+                          onSelected(value);
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  labelOf(value),
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: value == selected ? FontWeight.w600 : FontWeight.w400,
+                                    color: value == selected ? colors.accent : colors.content,
+                                  ),
+                                ),
+                              ),
+                              if (value == selected)
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 12),
+                                  child: Icon(Icons.check_rounded, size: 18, color: colors.accent),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -694,12 +934,12 @@ class ZeroGlassSurface extends StatelessWidget {
     final intensity = settings.glassIntensity / 100;
     final sigma = switch (glassMode) {
       ZeroGlassMode.off => 0.0,
-      ZeroGlassMode.frosted => 12.0 * intensity,
-      ZeroGlassMode.liquid => 20.0 * intensity,
-      ZeroGlassMode.hyper => 28.0 * intensity,
+      ZeroGlassMode.frosted => 8.0 * intensity,
+      ZeroGlassMode.liquid => 12.0 * intensity,
+      ZeroGlassMode.hyper => 16.0 * intensity,
     };
     final liquid = glassMode == ZeroGlassMode.liquid || glassMode == ZeroGlassMode.hyper;
-    final tint = glassMode == ZeroGlassMode.frosted ? 0.78 : 0.62;
+    final tint = glassMode == ZeroGlassMode.frosted ? 0.7 : (glassMode == ZeroGlassMode.hyper ? 0.52 : 0.58);
     return ClipRRect(
       borderRadius: borderRadius,
       child: BackdropFilter(
@@ -954,9 +1194,8 @@ class ZeroPageScaffold extends StatelessWidget {
     final topInset = MediaQuery.paddingOf(context).top;
     final headerChrome = compact ? 58.0 : 104.0;
     final headerHeight = topInset + headerChrome;
-    final showingImage = settings.hasBackground && settings.extras.bgScope == ZeroBackgroundScope.all;
-    final background = showingImage;
-    final headerTint = background ? colors.page.withValues(alpha: blur ? 0.62 : 0.88) : colors.page;
+    final background = settings.hasBackground;
+    final headerTint = blur ? colors.page.withValues(alpha: 0.62) : (background ? colors.page.withValues(alpha: 0.88) : colors.page);
     Widget header = SizedBox(
       height: headerHeight,
       child: Padding(
@@ -1010,7 +1249,7 @@ class ZeroPageScaffold extends StatelessWidget {
     final Widget headerLayer = blur
         ? ClipRect(
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
               child: Stack(
                 children: [
                   Positioned.fill(child: ColoredBox(color: headerTint)),
@@ -1020,8 +1259,8 @@ class ZeroPageScaffold extends StatelessWidget {
             ),
           )
         : ColoredBox(color: headerTint, child: header);
-    final scaffold = Scaffold(
-      backgroundColor: showingImage ? Colors.transparent : colors.page,
+    return Scaffold(
+      backgroundColor: settings.hasBackground ? Colors.transparent : colors.page,
       body: Stack(
         children: [
           ListView(
@@ -1037,16 +1276,6 @@ class ZeroPageScaffold extends StatelessWidget {
           ),
         ],
       ),
-    );
-    if (!showingImage) {
-      return scaffold;
-    }
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        ZeroBackgroundImage(settings: settings, filePath: settings.homeBackground),
-        scaffold,
-      ],
     );
   }
 }

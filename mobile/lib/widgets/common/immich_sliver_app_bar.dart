@@ -59,14 +59,14 @@ class ImmichSliverAppBar extends ConsumerWidget {
         duration: Durations.medium1,
         opacity: isMultiSelectEnabled ? 0 : 1,
         sliver: SliverAppBar(
-          backgroundColor: context.zero.hasBackground || topBarBlur ? Colors.transparent : context.colorScheme.surface,
+          backgroundColor: topBarBlur ? context.colorScheme.surface.withValues(alpha: 0.72) : (context.zero.hasBackground ? Colors.transparent : context.colorScheme.surface),
           surfaceTintColor: context.colorScheme.surfaceTint,
           elevation: 0,
           scrolledUnderElevation: miuix ? 0 : 1.0,
           flexibleSpace: topBarBlur
               ? ClipRect(
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                    filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                     child: const SizedBox.expand(),
                   ),
                 )

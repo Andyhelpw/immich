@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:immich_mobile/theme/theme_data.dart';
+import 'package:immich_mobile/zeroui/zero_background.dart';
 import 'package:immich_mobile/zeroui/zero_controller.dart';
 import 'package:immich_mobile/zeroui/zero_settings.dart';
 import 'package:immich_mobile/zeroui/zero_strings.dart';
@@ -49,42 +50,47 @@ ColorScheme zeroSchemeFromSeed({
   );
 }
 
-ColorScheme zeroApplyMiuixSurfaces(ColorScheme base, {required bool pureBlack}) {
+ColorScheme zeroApplyMiuixSurfaces(ColorScheme base, {required bool pureBlack, bool tinted = false, Color? tintColor}) {
   final dark = base.brightness == Brightness.dark;
+  Color tint(Color color, double alpha) => tinted && tintColor != null
+      ? Color.alphaBlend(tintColor.withValues(alpha: alpha), color)
+      : color;
+  ColorScheme scheme;
   if (!dark) {
-    return base.copyWith(
-      surface: _zeroLightSurface,
-      surfaceDim: const Color(0xFFE6E6EB),
-      surfaceBright: Colors.white,
-      surfaceContainerLowest: Colors.white,
-      surfaceContainerLow: Colors.white,
-      surfaceContainer: Colors.white,
-      surfaceContainerHigh: const Color(0xFFEFEFF3),
-      surfaceContainerHighest: const Color(0xFFE6E6EC),
+    scheme = base.copyWith(
+      surface: tint(_zeroLightSurface, 0.06),
+      surfaceDim: tint(const Color(0xFFE6E6EB), 0.06),
+      surfaceBright: tint(Colors.white, 0.03),
+      surfaceContainerLowest: tint(Colors.white, 0.02),
+      surfaceContainerLow: tint(Colors.white, 0.03),
+      surfaceContainer: tint(Colors.white, 0.04),
+      surfaceContainerHigh: tint(const Color(0xFFEFEFF3), 0.05),
+      surfaceContainerHighest: tint(const Color(0xFFE6E6EC), 0.06),
       onSurface: _zeroLightOnSurface,
       onSurfaceVariant: _zeroLightOnSurfaceVariant,
       outline: const Color(0xFFC7C7CE),
-      outlineVariant: const Color(0xFFE3E3E8),
+      outlineVariant: tint(const Color(0xFFE3E3E8), 0.05),
       surfaceTint: Colors.transparent,
     );
-  }
-  var scheme = base.copyWith(
-    surface: _zeroDarkSurface,
-    surfaceDim: _zeroDarkSurface,
-    surfaceBright: const Color(0xFF2C2C2E),
-    surfaceContainerLowest: const Color(0xFF0A0A0C),
-    surfaceContainerLow: const Color(0xFF141416),
-    surfaceContainer: const Color(0xFF1C1C1E),
-    surfaceContainerHigh: const Color(0xFF242426),
-    surfaceContainerHighest: const Color(0xFF2C2C2E),
-    onSurface: _zeroDarkOnSurface,
-    onSurfaceVariant: _zeroDarkOnSurfaceVariant,
-    outline: const Color(0xFF3A3A3C),
-    outlineVariant: const Color(0xFF2C2C2E),
-    surfaceTint: Colors.transparent,
-  );
-  if (pureBlack) {
-    scheme = zeroApplyPureBlack(scheme);
+  } else {
+    scheme = base.copyWith(
+      surface: tint(_zeroDarkSurface, 0.16),
+      surfaceDim: tint(_zeroDarkSurface, 0.16),
+      surfaceBright: tint(const Color(0xFF2C2C2E), 0.12),
+      surfaceContainerLowest: tint(const Color(0xFF0A0A0C), 0.14),
+      surfaceContainerLow: tint(const Color(0xFF141416), 0.15),
+      surfaceContainer: tint(const Color(0xFF1C1C1E), 0.15),
+      surfaceContainerHigh: tint(const Color(0xFF242426), 0.14),
+      surfaceContainerHighest: tint(const Color(0xFF2C2C2E), 0.13),
+      onSurface: _zeroDarkOnSurface,
+      onSurfaceVariant: _zeroDarkOnSurfaceVariant,
+      outline: tint(const Color(0xFF3A3A3C), 0.1),
+      outlineVariant: tint(const Color(0xFF2C2C2E), 0.1),
+      surfaceTint: Colors.transparent,
+    );
+    if (pureBlack) {
+      scheme = zeroApplyPureBlack(scheme);
+    }
   }
   return scheme;
 }
@@ -118,24 +124,25 @@ ColorScheme zeroGenerateScheme({
     scheme = fallback;
   } else {
     final key = settings.monetKeyColor;
-    if (key == zeroKeyColorWallpaper && wallpaperScheme != null) {
-      scheme = wallpaperScheme;
-    } else {
-      final seed = switch (key) {
-        zeroKeyColorWallpaper => fallback.primary,
-        zeroKeyColorBackground => backgroundSeed ?? fallback.primary,
-        _ => Color(key),
-      };
-      scheme = zeroSchemeFromSeed(
-        seed: seed,
-        brightness: brightness,
-        style: settings.monetPaletteStyle,
-        colorSpec: settings.colorSpec,
-      );
-    }
+    final Color seed = switch (key) {
+      zeroKeyColorWallpaper => wallpaperScheme?.primary ?? fallback.primary,
+      zeroKeyColorBackground => backgroundSeed ?? fallback.primary,
+      _ => Color(key),
+    };
+    scheme = zeroSchemeFromSeed(
+      seed: seed,
+      brightness: brightness,
+      style: settings.monetPaletteStyle,
+      colorSpec: settings.colorSpec,
+    );
   }
   if (settings.uiStyle == ZeroUiStyle.miuix) {
-    scheme = zeroApplyMiuixSurfaces(scheme, pureBlack: settings.pureBlack);
+    scheme = zeroApplyMiuixSurfaces(
+      scheme,
+      pureBlack: settings.pureBlack,
+      tinted: settings.monet,
+      tintColor: scheme.primary,
+    );
   } else if (settings.pureBlack && brightness == Brightness.dark) {
     scheme = zeroApplyPureBlack(scheme);
   }
@@ -197,21 +204,37 @@ class ZeroPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
+    final Widget result;
     if (reduced || route.isFirst) {
-      return FadeTransition(
+      result = FadeTransition(
         opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
         child: child,
       );
+    } else {
+      final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+      final slide = SlideTransition(
+        position: Tween<Offset>(begin: const Offset(0.08, 0), end: Offset.zero).animate(curved),
+        child: child,
+      );
+      result = transition == ZeroPageTransition.slide
+          ? slide
+          : FadeTransition(opacity: curved, child: slide);
     }
-    final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
-    final slide = SlideTransition(
-      position: Tween<Offset>(begin: const Offset(0.08, 0), end: Offset.zero).animate(curved),
-      child: child,
-    );
-    if (transition == ZeroPageTransition.slide) {
-      return slide;
+    final controller = ZeroUiScope.maybeOf(context);
+    final settings = controller?.settings;
+    if (route.opaque && settings != null && settings.hasBackground) {
+      if (settings.extras.bgScope == ZeroBackgroundScope.all) {
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            ZeroBackgroundImage(settings: settings, filePath: settings.homeBackground),
+            result,
+          ],
+        );
+      }
+      return ColoredBox(color: Theme.of(context).colorScheme.surface, child: result);
     }
-    return FadeTransition(opacity: curved, child: slide);
+    return result;
   }
 }
 

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:immich_mobile/zeroui/zero_app_shell.dart';
+import 'package:immich_mobile/zeroui/zero_background.dart';
 import 'package:immich_mobile/zeroui/zero_components.dart';
 import 'package:immich_mobile/zeroui/zero_settings.dart';
 import 'package:immich_mobile/zeroui/zero_theme.dart';
@@ -24,7 +24,7 @@ class _ZeroHomeBackgroundPageState extends State<ZeroHomeBackgroundPage> {
     final t = context.zeroT;
     setState(() => _busy = true);
     try {
-      final picked = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 4096);
+      final picked = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 2560, imageQuality: 90);
       if (picked == null) {
         return;
       }

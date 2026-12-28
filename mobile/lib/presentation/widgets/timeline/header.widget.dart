@@ -13,6 +13,7 @@ import 'package:immich_mobile/providers/haptic_feedback.provider.dart';
 import 'package:immich_mobile/providers/infrastructure/readonly_mode.provider.dart';
 import 'package:immich_mobile/providers/infrastructure/timeline.provider.dart';
 import 'package:immich_mobile/providers/timeline/multiselect.provider.dart';
+import 'package:immich_mobile/zeroui/zero_components.dart';
 
 class TimelineHeader extends HookWidget {
   final Bucket bucket;
@@ -116,9 +117,11 @@ class _BulkSelectIconButton extends ConsumerWidget {
               unawaited(ref.read(multiSelectProvider.notifier).toggleBucketSelection(assetOffset, bucket.assetCount));
               ref.read(hapticFeedbackProvider.notifier).heavyImpact();
             },
-            icon: isAllSelected
-                ? Icon(Icons.check_circle_rounded, size: 26, color: context.primaryColor)
-                : Icon(Icons.check_circle_outline_rounded, size: 26, color: context.colorScheme.onSurfaceSecondary),
+            icon: ZeroCheckRing(
+              size: 26,
+              color: isAllSelected ? context.primaryColor : context.colorScheme.onSurfaceSecondary,
+              showCheck: isAllSelected,
+            ),
           );
   }
 }

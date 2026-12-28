@@ -16,7 +16,7 @@ import 'package:immich_mobile/providers/search/search_input_focus.provider.dart'
 import 'package:immich_mobile/providers/tab.provider.dart';
 import 'package:immich_mobile/routing/router.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:immich_mobile/zeroui/zero_app_shell.dart';
+import 'package:immich_mobile/zeroui/zero_background.dart';
 import 'package:immich_mobile/zeroui/zero_components.dart';
 import 'package:immich_mobile/zeroui/zero_controller.dart';
 import 'package:immich_mobile/zeroui/zero_nav_bar.dart';
@@ -179,11 +179,13 @@ class _TabShellPageState extends ConsumerState<TabShellPage> {
               ? Stack(
                   children: [
                     Positioned.fill(
-                      child: MediaQuery(
-                        data: media.copyWith(
-                          padding: media.padding.copyWith(bottom: media.padding.bottom + 88),
+                      child: RepaintBoundary(
+                        child: MediaQuery(
+                          data: media.copyWith(
+                            padding: media.padding.copyWith(bottom: media.padding.bottom + 88),
+                          ),
+                          child: child,
                         ),
-                        child: child,
                       ),
                     ),
                     if (bottomBar != null) Positioned(left: 0, right: 0, bottom: 0, child: bottomBar),

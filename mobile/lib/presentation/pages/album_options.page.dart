@@ -223,7 +223,6 @@ class AlbumOptionsPage extends HookConsumerWidget {
                   activityEnabled.value = value;
                   await ref.read(remoteAlbumProvider.notifier).setActivityStatus(album.id, value);
                 },
-                activeThumbColor: activityEnabled.value ? context.primaryColor : context.themeData.disabledColor,
                 dense: true,
                 title: Text(
                   context.t.comments_and_likes,

@@ -42,17 +42,21 @@ class ZeroHomeHeader extends ConsumerWidget {
     Widget buildCard(ZeroHomeCard card) {
       return switch (card) {
         ZeroHomeCard.status => ZeroCard(
-          color: colors.accentContainer,
-          padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
-          child: Row(
+          color: Color.alphaBlend(
+            (connected ? colors.success : colors.accent).withValues(alpha: context.zeroIsDark ? 0.22 : 0.15),
+            colors.card,
+          ),
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+          child: Stack(
             children: [
-              Expanded(
+              Padding(
+                padding: const EdgeInsets.only(right: 92),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       statusTitle,
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: colors.onAccentContainer),
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: colors.content),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -60,18 +64,21 @@ class ZeroHomeHeader extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 13,
                         height: 1.3,
-                        color: colors.onAccentContainer.withValues(alpha: 0.78),
+                        color: colors.content.withValues(alpha: 0.68),
                       ),
                     ),
                   ],
                 ),
               ),
-              Icon(
-                connected
-                    ? Icons.cloud_done_rounded
-                    : (auth.isAuthenticated ? Icons.sync_rounded : Icons.cloud_off_rounded),
-                size: 46,
-                color: colors.accent,
+              Positioned(
+                right: -30,
+                bottom: -36,
+                child: ZeroCheckRing(
+                  size: 132,
+                  color: connected ? colors.success : (auth.isAuthenticated ? colors.muted : colors.danger),
+                  showCheck: connected,
+                  showCross: !auth.isAuthenticated,
+                ),
               ),
             ],
           ),
