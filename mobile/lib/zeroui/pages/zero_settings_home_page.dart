@@ -144,7 +144,7 @@ class _ZeroSettingsHomePageState extends State<ZeroSettingsHomePage> {
     const logIcon = ZeroIconSpec(Icons.bug_report_rounded, line: Icons.bug_report_outlined, hueIndex: 5);
     const updateIcon = ZeroIconSpec(Icons.system_update_rounded, line: Icons.system_update_outlined, hueIndex: 4);
     const checkIcon = ZeroIconSpec(Icons.refresh_rounded, line: Icons.refresh_outlined, hueIndex: 8);
-    const aboutIcon = ZeroIconSpec(Icons.info_rounded, line: Icons.info_outline_rounded, hueIndex: 1);
+    const aboutIcon = ZeroIconSpec(Icons.info_rounded, line: Icons.info_outlined, hueIndex: 1);
     const githubIcon = ZeroIconSpec(Icons.code_rounded, line: Icons.code_outlined, hueIndex: 9);
 
     return ZeroPageScaffold(
@@ -334,7 +334,7 @@ class _ZeroAboutPageState extends State<ZeroAboutPage> {
               ZeroArrowRow(
                 title: t('contributors_title'),
                 summary: t('contributors_sub'),
-                icon: const ZeroIconSpec(Icons.people_rounded, line: Icons.people_outline_rounded, hueIndex: 7),
+                icon: const ZeroIconSpec(Icons.people_rounded, line: Icons.people_outlined, hueIndex: 7),
                 onTap: () => _openUrl('https://github.com/immich-app/immich/graphs/contributors'),
               ),
               ZeroArrowRow(
@@ -388,7 +388,7 @@ class _ZeroCrashLogPageState extends State<ZeroCrashLogPage> {
       title: t('app_log'),
       trailing: IconButton(
         tooltip: t('zero_clear_log'),
-        icon: Icon(Icons.delete_outline_rounded, color: colors.content),
+        icon: Icon(Icons.delete_outlined, color: colors.content),
         onPressed: () async {
           final confirmed = await showZeroConfirmDialog(
             context,

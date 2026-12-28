@@ -69,7 +69,7 @@ class ZeroBackgroundImage extends StatelessWidget {
         ),
       );
     }
-    final dim = (settings.homeBackgroundDim / 100).clamp(0.0, 0.9);
+    final dim = (settings.homeBackgroundDim / 100).clamp(0.0, 0.9).toDouble();
     return Stack(
       fit: StackFit.expand,
       children: [

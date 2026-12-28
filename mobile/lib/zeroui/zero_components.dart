@@ -540,7 +540,7 @@ class _ZeroSliderRowState extends State<ZeroSliderRow> {
           showValueIndicator: ShowValueIndicator.never,
         ),
         child: Slider(
-          value: _draft.clamp(widget.min, widget.max),
+          value: _draft.clamp(widget.min, widget.max).toDouble(),
           min: widget.min,
           max: widget.max,
           divisions: widget.divisions,
@@ -704,7 +704,10 @@ Future<T?> showZeroPanel<T>(
                       ],
                     ),
                     const SizedBox(height: 14),
-                    Flexible(child: SingleChildScrollView(child: Builder(builder: builder))),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).size.height * 0.65),
+                      child: SingleChildScrollView(child: Builder(builder: builder)),
+                    ),
                   ],
                 ),
               ),
@@ -741,7 +744,10 @@ Future<T?> showZeroPanel<T>(
                   ],
                 ),
                 const SizedBox(height: 14),
-                Flexible(child: SingleChildScrollView(child: Builder(builder: builder))),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(dialogContext).size.height * 0.65),
+                  child: SingleChildScrollView(child: Builder(builder: builder)),
+                ),
               ],
             ),
           ),

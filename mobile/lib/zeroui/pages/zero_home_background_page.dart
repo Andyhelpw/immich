@@ -152,7 +152,7 @@ class _ZeroHomeBackgroundPageState extends State<ZeroHomeBackgroundPage> {
                 summary: t('home_bg_blur_sub'),
                 icon: const ZeroIconSpec(Icons.blur_on_rounded, line: Icons.blur_on_outlined, hueIndex: 5),
                 values: kZeroBackgroundBlurLevels,
-                selected: settings.extras.bgBlur.clamp(0, 3),
+                selected: settings.extras.bgBlur.clamp(0, 3).toInt(),
                 labelOf: (value) => blurLabels[value],
                 onChanged: (value) => controller.update(
                   (current) => current.copyWith(extras: current.extras.copyWith(bgBlur: value)),
@@ -204,7 +204,7 @@ class _ZeroHomeBackgroundPageState extends State<ZeroHomeBackgroundPage> {
                           Icon(Icons.check_circle_rounded, size: 22, color: colors.accent),
                         IconButton(
                           tooltip: t('delete'),
-                          icon: Icon(Icons.delete_outline_rounded, color: colors.muted),
+                          icon: Icon(Icons.delete_outlined, color: colors.muted),
                           onPressed: () async {
                             final confirmed = await showZeroConfirmDialog(
                               context,

@@ -4,7 +4,7 @@ import 'package:immich_mobile/zeroui/zero_settings.dart';
 import 'package:immich_mobile/zeroui/zero_theme.dart';
 
 const Map<ZeroHomeCard, ZeroIconSpec> _cardIcons = {
-  ZeroHomeCard.status: ZeroIconSpec(Icons.check_circle_rounded, line: Icons.check_circle_outline_rounded, hueIndex: 7),
+  ZeroHomeCard.status: ZeroIconSpec(Icons.check_circle_rounded, line: Icons.check_circle_outlined, hueIndex: 7),
   ZeroHomeCard.device: ZeroIconSpec(Icons.smartphone_rounded, line: Icons.smartphone_outlined, hueIndex: 0),
   ZeroHomeCard.server: ZeroIconSpec(Icons.dns_rounded, line: Icons.dns_outlined, hueIndex: 4),
   ZeroHomeCard.appearance: ZeroIconSpec(Icons.palette_rounded, line: Icons.palette_outlined, hueIndex: 2),

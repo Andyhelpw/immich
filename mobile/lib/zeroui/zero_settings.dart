@@ -338,12 +338,12 @@ class ZeroAppearanceExtras {
     const defaults = ZeroAppearanceExtras();
     return ZeroAppearanceExtras(
       navLabels: _enumByName(ZeroNavLabelMode.values, json['navLabels'], defaults.navLabels),
-      uiScale: _intOr(json['uiScale'], defaults.uiScale).clamp(kZeroUiScaleMin, kZeroUiScaleMax),
+      uiScale: _intOr(json['uiScale'], defaults.uiScale).clamp(kZeroUiScaleMin, kZeroUiScaleMax).toInt(),
       smoothCorners: _boolOr(json['smoothCorners'], defaults.smoothCorners),
       pageTransition: _enumByName(ZeroPageTransition.values, json['pageTransition'], defaults.pageTransition),
       haptics: _boolOr(json['haptics'], defaults.haptics),
       listDensity: _enumByName(ZeroListDensity.values, json['listDensity'], defaults.listDensity),
-      bgBlur: _intOr(json['bgBlur'], defaults.bgBlur).clamp(0, 3),
+      bgBlur: _intOr(json['bgBlur'], defaults.bgBlur).clamp(0, 3).toInt(),
       bgCards: _enumByName(ZeroCardMaterial.values, json['bgCards'], defaults.bgCards),
       bgScope: _enumByName(ZeroBackgroundScope.values, json['bgScope'], defaults.bgScope),
       topBar: _enumByName(ZeroTopBarStyle.values, json['topBar'], defaults.topBar),
@@ -516,16 +516,16 @@ class ZeroUiSettings {
       glassIntensity: _intOr(json['glassIntensity'], defaults.glassIntensity).clamp(
         kZeroGlassIntensityMin,
         kZeroGlassIntensityMax,
-      ),
+      ).toInt(),
       predictiveBack: _enumByName(ZeroPredictiveBack.values, json['predictiveBack'], defaults.predictiveBack),
       iconStyle: _enumByName(ZeroIconStyle.values, json['iconStyle'], defaults.iconStyle),
       homeBackground: _stringOr(json['homeBackground'], defaults.homeBackground),
       homeBackgroundHistory: history is List ? history.whereType<String>().toList() : defaults.homeBackgroundHistory,
-      homeBackgroundDim: _intOr(json['homeBackgroundDim'], defaults.homeBackgroundDim).clamp(0, 100),
+      homeBackgroundDim: _intOr(json['homeBackgroundDim'], defaults.homeBackgroundDim).clamp(0, 100).toInt(),
       extras: extrasJson is Map
           ? ZeroAppearanceExtras.fromJson(extrasJson.cast<String, Object?>())
           : defaults.extras,
-      language: _intOr(json['language'], defaults.language).clamp(0, 3),
+      language: _intOr(json['language'], defaults.language).clamp(0, 3).toInt(),
       crashLog: _boolOr(json['crashLog'], defaults.crashLog),
       autoCheckUpdate: _boolOr(json['autoCheckUpdate'], defaults.autoCheckUpdate),
       lastUpdateCheck: _intOr(json['lastUpdateCheck'], defaults.lastUpdateCheck),
@@ -666,7 +666,7 @@ class ZeroAppearanceCode {
         glassIntensity: _intOr(payload['glassIntensity'], current.glassIntensity).clamp(
           kZeroGlassIntensityMin,
           kZeroGlassIntensityMax,
-        ),
+        ).toInt(),
         predictiveBack: _enumByName(ZeroPredictiveBack.values, payload['predictiveBack'], current.predictiveBack),
         iconStyle: _enumByName(ZeroIconStyle.values, payload['iconStyle'], current.iconStyle),
         extras: extras.keepDeviceOwned(current.extras),

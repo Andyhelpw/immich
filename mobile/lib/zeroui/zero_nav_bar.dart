@@ -183,6 +183,8 @@ class _ZeroNavButton extends StatelessWidget {
             child: AnimatedContainer(
               duration: reduced ? Duration.zero : const Duration(milliseconds: 200),
               curve: Curves.easeOut,
+              height: showLabel ? 54 : 46,
+              width: double.infinity,
               decoration: BoxDecoration(
                 color: selected ? selectedColor : Colors.transparent,
                 borderRadius: BorderRadius.circular(26),
