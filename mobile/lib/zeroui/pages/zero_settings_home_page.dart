@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
+
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:immich_mobile/zeroui/pages/zero_theme_page.dart';
 import 'package:immich_mobile/zeroui/zero_components.dart';
@@ -5,6 +9,7 @@ import 'package:immich_mobile/zeroui/zero_controller.dart';
 import 'package:immich_mobile/zeroui/zero_launcher.dart';
 import 'package:immich_mobile/zeroui/zero_settings.dart';
 import 'package:immich_mobile/zeroui/zero_theme.dart';
+import 'package:immich_mobile/services/localization.service.dart';
 import 'package:immich_mobile/zeroui/zero_update.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -175,7 +180,10 @@ class _ZeroSettingsHomePageState extends State<ZeroSettingsHomePage> {
               3 => t('lang_ru'),
               _ => t('zero_language_system'),
             },
-            onChanged: (value) => controller.update((current) => current.copyWith(language: value)),
+            onChanged: (value) {
+              controller.update((current) => current.copyWith(language: value));
+              unawaited(_applyZeroLanguage(context, value));
+            },
           ),
         ),
         ZeroSectionTitle(t('log_section')),
@@ -421,4 +429,31 @@ class _ZeroCrashLogPageState extends State<ZeroCrashLogPage> {
       ],
     );
   }
+}
+
+Future<void> _applyZeroLanguage(BuildContext context, int value) async {
+  final systemLanguage = PlatformDispatcher.instance.locale.languageCode;
+  final Locale locale;
+  switch (value) {
+    case 1:
+      locale = const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans');
+      break;
+    case 2:
+      locale = const Locale('en');
+      break;
+    case 3:
+      locale = const Locale('ru');
+      break;
+    default:
+      locale = switch (systemLanguage) {
+        'zh' => const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+        'ru' => const Locale('ru'),
+        _ => const Locale('en'),
+      };
+      break;
+  }
+  try {
+    await context.setLocale(locale);
+    await loadTranslations();
+  } catch (_) {}
 }

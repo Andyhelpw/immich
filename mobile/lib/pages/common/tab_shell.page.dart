@@ -159,7 +159,12 @@ class _TabShellPageState extends ConsumerState<TabShellPage> {
         }
 
         final wideLayout = MediaQuery.sizeOf(context).width >= 600 && extras.wideNav == ZeroWideNav.rail;
+        final miuix = context.zeroMiuix;
         final homeBackground = settings.hasBackground && extras.bgScope == ZeroBackgroundScope.home;
+        final bottomBar = wideLayout
+            ? null
+            : _BottomNavigationBar(items: navItems, selectedIndex: selectedIndex, onSelected: onSelected);
+        final media = MediaQuery.of(context);
         final scaffold = Scaffold(
           backgroundColor: homeBackground ? Colors.transparent : null,
           resizeToAvoidBottomInset: false,
@@ -170,10 +175,22 @@ class _TabShellPageState extends ConsumerState<TabShellPage> {
                     Expanded(child: child),
                   ],
                 )
+              : miuix
+              ? Stack(
+                  children: [
+                    Positioned.fill(
+                      child: MediaQuery(
+                        data: media.copyWith(
+                          padding: media.padding.copyWith(bottom: media.padding.bottom + 88),
+                        ),
+                        child: child,
+                      ),
+                    ),
+                    if (bottomBar != null) Positioned(left: 0, right: 0, bottom: 0, child: bottomBar),
+                  ],
+                )
               : child,
-          bottomNavigationBar: wideLayout
-              ? null
-              : _BottomNavigationBar(items: navItems, selectedIndex: selectedIndex, onSelected: onSelected),
+          bottomNavigationBar: miuix ? null : bottomBar,
         );
         return PopScope(
           canPop: tabsRouter.activeIndex == kPhotoTabIndex,

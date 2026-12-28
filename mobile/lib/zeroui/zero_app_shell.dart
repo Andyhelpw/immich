@@ -2,8 +2,10 @@ import 'dart:io';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:immich_mobile/zeroui/zero_controller.dart';
 import 'package:immich_mobile/zeroui/zero_settings.dart';
+import 'package:immich_mobile/zeroui/zero_theme.dart';
 
 class ZeroUiAppShell extends StatelessWidget {
   const ZeroUiAppShell({super.key, required this.child});
@@ -25,19 +27,40 @@ class ZeroUiAppShell extends StatelessWidget {
     final showAllBackground =
         settings.hasBackground && extras.bgScope == ZeroBackgroundScope.all;
 
-    return MediaQuery(
-      data: media.copyWith(textScaler: TextScaler.linear(scale)),
-      child: ScrollConfiguration(
-        behavior: ScrollConfiguration.of(context).copyWith(physics: physics),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (showAllBackground)
-              ZeroBackgroundImage(settings: settings, filePath: settings.homeBackground)
-            else
-              ColoredBox(color: theme.colorScheme.surface),
-            child,
-          ],
+    final dark = theme.brightness == Brightness.dark;
+    final reduced = zeroIsReducedMotion(
+      settings,
+      WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations,
+    );
+    final overlayStyle = SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+      statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+      systemStatusBarContrastEnforced: false,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+      systemNavigationBarContrastEnforced: false,
+    );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlayStyle,
+      child: MediaQuery(
+        data: media.copyWith(
+          textScaler: TextScaler.linear(scale),
+          disableAnimations: media.disableAnimations || reduced,
+        ),
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(physics: physics),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (showAllBackground)
+                ZeroBackgroundImage(settings: settings, filePath: settings.homeBackground)
+              else
+                ColoredBox(color: theme.colorScheme.surface),
+              child,
+            ],
+          ),
         ),
       ),
     );

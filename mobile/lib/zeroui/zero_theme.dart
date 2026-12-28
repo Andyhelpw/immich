@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:immich_mobile/theme/theme_data.dart';
 import 'package:immich_mobile/zeroui/zero_controller.dart';
 import 'package:immich_mobile/zeroui/zero_settings.dart';
@@ -203,12 +204,13 @@ class ZeroPageTransitionsBuilder extends PageTransitionsBuilder {
       );
     }
     final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
-    final slide = transition == ZeroPageTransition.slide
-        ? SlideTransition(
-            position: Tween<Offset>(begin: const Offset(0.08, 0), end: Offset.zero).animate(curved),
-            child: child,
-          )
-        : child;
+    final slide = SlideTransition(
+      position: Tween<Offset>(begin: const Offset(0.08, 0), end: Offset.zero).animate(curved),
+      child: child,
+    );
+    if (transition == ZeroPageTransition.slide) {
+      return slide;
+    }
     return FadeTransition(opacity: curved, child: slide);
   }
 }
@@ -237,6 +239,17 @@ ThemeData applyZeroThemeData({
     fontFamily: base.textTheme.titleLarge?.fontFamily,
   );
 
+  final overlayStyle = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+    statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+    systemStatusBarContrastEnforced: false,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarDividerColor: Colors.transparent,
+    systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+    systemNavigationBarContrastEnforced: false,
+  );
+
   final pageTransitions = PageTransitionsTheme(
     builders: {
       for (final platform in TargetPlatform.values)
@@ -263,6 +276,7 @@ ThemeData applyZeroThemeData({
       centerTitle: miuix ? false : base.appBarTheme.centerTitle,
       toolbarHeight: miuix ? (extras.topBar == ZeroTopBarStyle.large ? 60 : 52) : base.appBarTheme.toolbarHeight,
       foregroundColor: scheme.onSurface,
+      systemOverlayStyle: overlayStyle,
       iconTheme: IconThemeData(color: scheme.onSurface),
       titleTextStyle: appBarTitleStyle,
       actionsIconTheme: IconThemeData(color: scheme.onSurface),
@@ -271,6 +285,7 @@ ThemeData applyZeroThemeData({
       backgroundColor: card,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
+      alignment: extras.dialogPosition == ZeroDialogPosition.bottom ? Alignment.bottomCenter : Alignment.center,
       shape: zeroShapeBorder(miuix ? 28 : 20, smooth),
     ),
     bottomSheetTheme: base.bottomSheetTheme.copyWith(

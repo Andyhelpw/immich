@@ -7,6 +7,7 @@ import 'package:immich_mobile/extensions/build_context_extensions.dart';
 import 'package:immich_mobile/extensions/theme_extensions.dart';
 import 'package:immich_mobile/routing/router.dart';
 import 'package:immich_mobile/widgets/forms/login/login_form.dart';
+import 'package:immich_mobile/zeroui/zero_login_backdrop.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 @RoutePage()
@@ -27,9 +28,14 @@ class LoginPage extends HookWidget {
       return null;
     });
 
-    return Scaffold(
-      body: LoginForm(),
-      bottomNavigationBar: SafeArea(
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ZeroLoginBackdrop(),
+        Scaffold(
+          backgroundColor: Colors.transparent,
+          body: LoginForm(),
+          bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.only(bottom: 16.0),
           child: SizedBox(
@@ -62,8 +68,10 @@ class LoginPage extends HookWidget {
               ],
             ),
           ),
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
 }

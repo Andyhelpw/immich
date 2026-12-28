@@ -35,20 +35,23 @@ class ZeroBottomNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings = context.zero;
     if (!context.zeroMiuix) {
-      return Material(
-        color: Colors.transparent,
-        child: NavigationBar(
-          selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
-          onDestinationSelected: onSelected,
-          destinations: [
-            for (final item in items)
-              NavigationDestination(
-                label: item.label,
-                enabled: item.enabled,
-                icon: Icon(item.icon),
-                selectedIcon: Icon(item.selectedIcon),
-              ),
-          ],
+      return SafeArea(
+        top: false,
+        child: Material(
+          color: Colors.transparent,
+          child: NavigationBar(
+            selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
+            onDestinationSelected: onSelected,
+            destinations: [
+              for (final item in items)
+                NavigationDestination(
+                  label: item.label,
+                  enabled: item.enabled,
+                  icon: Icon(item.icon),
+                  selectedIcon: Icon(item.selectedIcon),
+                ),
+            ],
+          ),
         ),
       );
     }
@@ -117,23 +120,28 @@ class ZeroBottomNavigationBar extends StatelessWidget {
       minimum: const EdgeInsets.only(bottom: 10),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 380),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(32),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: dark ? 0.35 : 0.1),
-                    blurRadius: glass ? 22 : 14,
-                    offset: const Offset(0, 6),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 380),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(32),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: dark ? 0.35 : 0.1),
+                        blurRadius: glass ? 22 : 14,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
                   ),
-                ],
+                  child: content,
+                ),
               ),
-              child: content,
             ),
-          ),
+          ],
         ),
       ),
     );

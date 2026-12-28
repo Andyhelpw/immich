@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 import 'dart:math' as math;
 
 import 'package:auto_route/auto_route.dart';
@@ -50,6 +51,7 @@ class ImmichSliverAppBar extends ConsumerWidget {
     final isReadonlyModeEnabled = ref.watch(readonlyModeProvider);
     final isMultiSelectEnabled = ref.watch(multiSelectProvider.select((s) => s.isEnabled));
     final miuix = context.zeroMiuix;
+    final topBarBlur = context.zero.extras.topBarBlur;
 
     return SliverIgnorePointer(
       ignoring: isMultiSelectEnabled,
@@ -57,13 +59,22 @@ class ImmichSliverAppBar extends ConsumerWidget {
         duration: Durations.medium1,
         opacity: isMultiSelectEnabled ? 0 : 1,
         sliver: SliverAppBar(
-          backgroundColor: context.zero.hasBackground ? Colors.transparent : context.colorScheme.surface,
+          backgroundColor: context.zero.hasBackground || topBarBlur ? Colors.transparent : context.colorScheme.surface,
           surfaceTintColor: context.colorScheme.surfaceTint,
           elevation: 0,
           scrolledUnderElevation: miuix ? 0 : 1.0,
+          flexibleSpace: topBarBlur
+              ? ClipRect(
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                    child: const SizedBox.expand(),
+                  ),
+                )
+              : null,
           floating: floating,
           pinned: pinned,
           snap: snap,
+          toolbarHeight: miuix ? (context.zero.extras.topBar == ZeroTopBarStyle.compact ? 48 : null) : null,
           expandedHeight: expandedHeight,
           shape: miuix
               ? null
