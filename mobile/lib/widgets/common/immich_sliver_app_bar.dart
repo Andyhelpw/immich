@@ -74,7 +74,7 @@ class ImmichSliverAppBar extends ConsumerWidget {
           floating: floating,
           pinned: pinned,
           snap: snap,
-          toolbarHeight: miuix ? (context.zero.extras.topBar == ZeroTopBarStyle.compact ? 48 : null) : null,
+          toolbarHeight: miuix && context.zero.extras.topBar == ZeroTopBarStyle.compact ? 48 : kToolbarHeight,
           expandedHeight: expandedHeight,
           shape: miuix
               ? null
