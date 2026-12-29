@@ -8,6 +8,7 @@ import 'package:immich_mobile/presentation/widgets/images/thumbnail.widget.dart'
 import 'package:immich_mobile/providers/backup/backup.provider.dart';
 import 'package:immich_mobile/providers/infrastructure/db.provider.dart';
 import 'package:immich_mobile/utils/bytes_units.dart';
+import 'package:immich_mobile/zeroui/zero_components.dart';
 import 'package:path/path.dart' as path;
 
 @RoutePage()
@@ -544,12 +545,6 @@ class FileDetailDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return AlertDialog(
-      insetPadding: const EdgeInsets.all(20),
-      backgroundColor: context.colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
-        side: BorderSide(color: context.colorScheme.outline.withValues(alpha: 0.2), width: 1),
-      ),
       title: Row(
         children: [
           Icon(Icons.info_outline, color: context.primaryColor, size: 24),
@@ -623,14 +618,9 @@ class FileDetailDialog extends ConsumerWidget {
   }
 
   Widget _buildInfoSection(BuildContext context, List<Widget> children) {
-    return Container(
-      width: double.infinity,
+    return ZeroCard(
+      margin: EdgeInsets.zero,
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: context.colorScheme.surfaceContainer,
-        borderRadius: const BorderRadius.all(Radius.circular(12)),
-        border: Border.all(color: context.colorScheme.outline.withValues(alpha: 0.1), width: 1),
-      ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
     );
   }

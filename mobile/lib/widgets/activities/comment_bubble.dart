@@ -15,6 +15,7 @@ import 'package:immich_mobile/providers/user.provider.dart';
 import 'package:immich_mobile/routing/router.dart';
 import 'package:immich_mobile/widgets/activities/dismissible_activity.dart';
 import 'package:immich_mobile/widgets/common/user_circle_avatar.dart';
+import 'package:immich_mobile/zeroui/zero_components.dart';
 
 class CommentBubble extends ConsumerWidget {
   final Activity activity;
@@ -30,7 +31,9 @@ class CommentBubble extends ConsumerWidget {
     final canDelete = isOwn || album.ownerId == user?.id;
     final showThumbnail = !isAssetActivity && activity.assetId != null && activity.assetId!.isNotEmpty;
     final isLike = activity.type == ActivityType.like;
-    final bgColor = isOwn ? context.colorScheme.primaryContainer : context.colorScheme.surfaceContainer;
+    final bgColor = isOwn
+        ? context.colorScheme.primaryContainer.withValues(alpha: 0.7)
+        : context.colorScheme.surfaceContainerHigh;
 
     Future<void> openAssetViewer() async {
       final asset = await ref.read(assetServiceProvider).getRemoteAsset(activity.assetId!);
@@ -72,7 +75,7 @@ class CommentBubble extends ConsumerWidget {
             GestureDetector(
               onTap: openAssetViewer,
               child: ClipRRect(
-                borderRadius: const BorderRadius.all(Radius.circular(10)),
+                borderRadius: const BorderRadius.all(Radius.circular(16)),
                 child: Image(
                   image: RemoteImageProvider.thumbnail(assetId: activity.assetId!, thumbhash: ""),
                   fit: BoxFit.cover,
@@ -110,11 +113,15 @@ class CommentBubble extends ConsumerWidget {
       commentBubble = ConstrainedBox(
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.5),
         child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: bgColor, borderRadius: const BorderRadius.all(Radius.circular(12))),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          decoration: BoxDecoration(color: bgColor, borderRadius: const BorderRadius.all(Radius.circular(16))),
           child: Text(
             activity.comment ?? '',
-            style: context.textTheme.bodyLarge?.copyWith(color: context.colorScheme.onSurface),
+            style: context.textTheme.bodyMedium?.copyWith(
+              color: context.colorScheme.onSurface,
+              fontSize: 14,
+              height: 1.35,
+            ),
           ),
         ),
       );
@@ -130,8 +137,9 @@ class CommentBubble extends ConsumerWidget {
         alignment: isOwn ? Alignment.centerRight : Alignment.centerLeft,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.86),
-          child: Container(
-            margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+          child: ZeroCard(
+            margin: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.all(12),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -145,7 +153,7 @@ class CommentBubble extends ConsumerWidget {
                     Text(
                       '${activity.user.name} • ${activity.createdAt.timeAgo()}',
                       style: context.textTheme.labelMedium?.copyWith(
-                        color: context.colorScheme.onSurface.withValues(alpha: 0.6),
+                        color: context.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],

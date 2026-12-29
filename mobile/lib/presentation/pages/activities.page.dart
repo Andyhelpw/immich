@@ -12,6 +12,7 @@ import 'package:immich_mobile/presentation/widgets/action_buttons/like_activity_
 import 'package:immich_mobile/presentation/widgets/album/activity_text_field.dart';
 import 'package:immich_mobile/providers/infrastructure/current_album.provider.dart';
 import 'package:immich_mobile/widgets/activities/comment_bubble.dart';
+import 'package:immich_mobile/zeroui/zero_components.dart';
 
 @RoutePage()
 class ActivitiesPage extends HookConsumerWidget {
@@ -81,12 +82,13 @@ class ActivitiesPage extends HookConsumerWidget {
                   ),
                   Align(
                     alignment: Alignment.bottomCenter,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: context.scaffoldBackgroundColor,
-                        border: Border(top: BorderSide(color: context.colorScheme.secondaryContainer, width: 1)),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                      child: ZeroCard(
+                        margin: EdgeInsets.zero,
+                        padding: EdgeInsets.zero,
+                        child: ActivityTextField(isEnabled: album.isActivityEnabled, onSubmit: onAddComment),
                       ),
-                      child: ActivityTextField(isEnabled: album.isActivityEnabled, onSubmit: onAddComment),
                     ),
                   ),
                 ],

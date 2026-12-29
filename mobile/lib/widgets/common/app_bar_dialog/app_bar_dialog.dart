@@ -72,9 +72,9 @@ class ImmichAppBarDialog extends HookConsumerWidget {
       return ListTile(
         dense: true,
         visualDensity: VisualDensity.standard,
-        contentPadding: const EdgeInsets.only(left: 30, right: 30),
-        minLeadingWidth: 40,
-        leading: SizedBox(child: Icon(icon, color: theme.textTheme.labelLarge?.color?.withAlpha(250), size: 20)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        minLeadingWidth: 32,
+        leading: SizedBox(child: Icon(icon, color: context.colorScheme.onSurfaceVariant, size: 20)),
         title: Text(
           text,
           style: theme.textTheme.labelLarge?.copyWith(color: theme.textTheme.labelLarge?.color?.withAlpha(250)),
@@ -285,7 +285,7 @@ class ImmichAppBarDialog extends HookConsumerWidget {
           right: horizontalPadding,
           bottom: isHorizontal ? 20 : 100,
         ),
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(28))),
         child: SizedBox(
           child: SingleChildScrollView(
             child: Column(
@@ -295,7 +295,7 @@ class ImmichAppBarDialog extends HookConsumerWidget {
                 Container(
                   decoration: BoxDecoration(
                     color: context.colorScheme.surface,
-                    borderRadius: const BorderRadius.all(Radius.circular(10)),
+                    borderRadius: const BorderRadius.all(Radius.circular(20)),
                   ),
                   margin: const EdgeInsets.only(left: 12, right: 12, bottom: 8),
                   child: Column(
