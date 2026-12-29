@@ -136,13 +136,8 @@ ColorScheme zeroGenerateScheme({
       colorSpec: settings.colorSpec,
     );
   }
-  if (settings.uiStyle == ZeroUiStyle.miuix) {
-    scheme = zeroApplyMiuixSurfaces(
-      scheme,
-      pureBlack: settings.pureBlack,
-      tinted: settings.monet,
-      tintColor: scheme.primary,
-    );
+  if (!settings.monet && settings.uiStyle == ZeroUiStyle.miuix) {
+    scheme = zeroApplyMiuixSurfaces(scheme, pureBlack: settings.pureBlack);
   } else if (settings.pureBlack && brightness == Brightness.dark) {
     scheme = zeroApplyPureBlack(scheme);
   }
@@ -309,7 +304,24 @@ ThemeData applyZeroThemeData({
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       alignment: extras.dialogPosition == ZeroDialogPosition.bottom ? Alignment.bottomCenter : Alignment.center,
-      shape: zeroShapeBorder(miuix ? 28 : 20, smooth),
+      insetPadding: extras.dialogPosition == ZeroDialogPosition.bottom
+          ? const EdgeInsets.fromLTRB(16, 24, 16, 16)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+      shape: extras.dialogPosition == ZeroDialogPosition.bottom
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(miuix ? 28 : 20)),
+            )
+          : zeroShapeBorder(miuix ? 28 : 20, smooth),
+      titleTextStyle: base.textTheme.titleLarge?.copyWith(
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        color: scheme.onSurface,
+      ),
+      contentTextStyle: base.textTheme.bodyMedium?.copyWith(
+        fontSize: 14,
+        height: 1.4,
+        color: scheme.onSurfaceVariant,
+      ),
     ),
     bottomSheetTheme: base.bottomSheetTheme.copyWith(
       backgroundColor: scheme.surfaceContainer,
@@ -324,8 +336,8 @@ ThemeData applyZeroThemeData({
       color: card,
       surfaceTintColor: Colors.transparent,
       elevation: 2,
-      shape: zeroShapeBorder(16, smooth),
-      textStyle: base.textTheme.labelLarge?.copyWith(color: scheme.onSurface),
+      shape: zeroShapeBorder(20, smooth),
+      textStyle: base.textTheme.bodyMedium?.copyWith(fontSize: 15, color: scheme.onSurface),
     ),
     listTileTheme: base.listTileTheme.copyWith(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),

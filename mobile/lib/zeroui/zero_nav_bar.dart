@@ -63,9 +63,9 @@ class ZeroBottomNavigationBar extends StatelessWidget {
     final intensity = settings.glassIntensity / 100;
     final blurSigma = switch (settings.glassMode) {
       ZeroGlassMode.off => 0.0,
-      ZeroGlassMode.frosted => 8.0 * intensity,
-      ZeroGlassMode.liquid => 12.0 * intensity,
-      ZeroGlassMode.hyper => 16.0 * intensity,
+      ZeroGlassMode.frosted => 10.0 * intensity,
+      ZeroGlassMode.liquid => 14.0 * intensity,
+      ZeroGlassMode.hyper => 18.0 * intensity,
     };
     final liquid = settings.glassMode == ZeroGlassMode.liquid || settings.glassMode == ZeroGlassMode.hyper;
     final selectedColor = colors.content.withValues(alpha: dark ? 0.14 : 0.08);
@@ -75,11 +75,23 @@ class ZeroBottomNavigationBar extends StatelessWidget {
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: glass
-            ? colors.card.withValues(alpha: settings.glassMode == ZeroGlassMode.frosted ? 0.68 : (settings.glassMode == ZeroGlassMode.hyper ? 0.52 : 0.56))
+            ? colors.card.withValues(
+                alpha: switch (settings.glassMode) {
+                  ZeroGlassMode.frosted => 0.58,
+                  ZeroGlassMode.liquid => 0.46,
+                  ZeroGlassMode.hyper => 0.4,
+                  ZeroGlassMode.off => 1.0,
+                },
+              )
             : colors.card,
         borderRadius: BorderRadius.circular(32),
         border: glass
-            ? Border.all(color: Colors.white.withValues(alpha: liquid ? 0.34 : 0.18), width: 0.8)
+            ? Border.all(
+                color: Colors.white.withValues(
+                  alpha: settings.glassMode == ZeroGlassMode.frosted ? 0.3 : (settings.glassMode == ZeroGlassMode.hyper ? 0.5 : 0.44),
+                ),
+                width: 1.0,
+              )
             : Border.all(color: colors.outline.withValues(alpha: 0.5), width: 0.6),
       ),
       foregroundDecoration: liquid && glass
@@ -89,9 +101,11 @@ class ZeroBottomNavigationBar extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Colors.white.withValues(alpha: settings.glassMode == ZeroGlassMode.hyper ? 0.26 : 0.18),
-                  Colors.transparent,
-                  Colors.white.withValues(alpha: 0.08),
+                  Colors.white.withValues(alpha: settings.glassMode == ZeroGlassMode.hyper ? 0.34 : 0.26),
+                  settings.glassMode == ZeroGlassMode.hyper
+                      ? colors.accent.withValues(alpha: 0.14)
+                      : Colors.transparent,
+                  Colors.white.withValues(alpha: settings.glassMode == ZeroGlassMode.hyper ? 0.12 : 0.1),
                 ],
               ),
             )
@@ -137,7 +151,7 @@ class ZeroBottomNavigationBar extends StatelessWidget {
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: dark ? 0.35 : 0.1),
-                        blurRadius: glass ? 22 : 14,
+                        blurRadius: glass ? 30 : 14,
                         offset: const Offset(0, 6),
                       ),
                     ],
@@ -278,7 +292,14 @@ class ZeroNavigationRailView extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: glass
-            ? colors.card.withValues(alpha: settings.glassMode == ZeroGlassMode.frosted ? 0.68 : 0.56)
+            ? colors.card.withValues(
+                alpha: switch (settings.glassMode) {
+                  ZeroGlassMode.frosted => 0.58,
+                  ZeroGlassMode.liquid => 0.46,
+                  ZeroGlassMode.hyper => 0.4,
+                  ZeroGlassMode.off => 1.0,
+                },
+              )
             : colors.card,
         borderRadius: BorderRadius.circular(32),
         border: Border.all(
@@ -371,7 +392,7 @@ class ZeroNavigationRailView extends StatelessWidget {
       ),
     );
     if (glass) {
-      final sigma = intensity * (settings.glassMode == ZeroGlassMode.hyper ? 14 : 10);
+      final sigma = intensity * (settings.glassMode == ZeroGlassMode.hyper ? 18 : 12);
       rail = ClipRRect(
         borderRadius: BorderRadius.circular(32),
         child: BackdropFilter(

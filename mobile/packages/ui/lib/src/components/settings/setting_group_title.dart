@@ -16,20 +16,16 @@ class SettingGroupTitle extends StatelessWidget {
       padding: contentPadding ?? const EdgeInsets.fromLTRB(14.0, 16.0, 14.0, 8.0),
       child: Column(
         children: [
-          Row(
-            children: [
-              if (icon != null) ...[
-                Icon(icon, color: context.colorScheme.onSurfaceSecondary, size: 20),
-                const SizedBox(width: 8),
-              ],
-              Text(
-                title,
-                style: context.textTheme.bodyMedium?.copyWith(
-                  color: context.colorScheme.onSurfaceSecondary,
-                  fontWeight: FontWeight.w600,
-                ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              title,
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: context.colorScheme.onSurfaceSecondary,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
               ),
-            ],
+            ),
           ),
           if (subtitle != null) ...[
             const SizedBox(height: 8),

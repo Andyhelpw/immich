@@ -85,16 +85,21 @@ class _ImmichMenuItemState extends State<ImmichMenuItem> {
   @override
   Widget build(BuildContext context) {
     final controller = _ImmichMenuScope.maybeOf(context);
-    return MenuItemButton(
-      onPressed: widget.disabled ? null : () => _onPressed(controller),
-      closeOnActivate: controller == null,
-      style: MenuItemButton.styleFrom(
-        foregroundColor: context.colorOverride,
-        alignment: .centerLeft,
-        padding: const .symmetric(horizontal: ImmichSpacing.lg, vertical: ImmichSpacing.md),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      child: MenuItemButton(
+        onPressed: widget.disabled ? null : () => _onPressed(controller),
+        closeOnActivate: controller == null,
+        style: MenuItemButton.styleFrom(
+          foregroundColor: context.colorOverride,
+          alignment: .centerLeft,
+          padding: const .symmetric(horizontal: 12, vertical: 11),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+        ),
+        leadingIcon: Icon(widget.icon, size: 20),
+        child: Text(widget.label, style: const .new(fontSize: 15, fontWeight: FontWeight.w500)),
       ),
-      leadingIcon: Icon(widget.icon, size: ImmichIconSize.sm),
-      child: Text(widget.label, style: const .new(fontSize: ImmichTextSize.body)),
     );
   }
 }

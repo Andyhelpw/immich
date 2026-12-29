@@ -20,6 +20,7 @@ class ZeroLoginBackdrop extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
+          Positioned.fill(child: ColoredBox(color: scheme.surface)),
           Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(

@@ -10,6 +10,7 @@ import 'package:immich_mobile/providers/backup/backup.provider.dart';
 import 'package:immich_mobile/providers/infrastructure/settings.provider.dart';
 import 'package:immich_mobile/providers/user.provider.dart';
 import 'package:immich_mobile/widgets/settings/backup_settings/backup_settings.dart';
+import 'package:immich_mobile/zeroui/zero_components.dart';
 import 'package:logging/logging.dart';
 
 @RoutePage()
@@ -70,7 +71,10 @@ class BackupOptionsPage extends ConsumerWidget {
       },
       child: Scaffold(
         appBar: AppBar(title: Text(context.t.backup_options)),
-        body: const BackupSettings(),
+        body: const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 8),
+          child: ZeroSettingsTheme(child: BackupSettings()),
+        ),
       ),
     );
   }

@@ -237,7 +237,12 @@ class ZeroCard extends StatelessWidget {
       ZeroCardMaterial.hyper => 14.0 * intensity,
       ZeroCardMaterial.solid => 0.0,
     };
-    final tintAlpha = settings.extras.bgCards == ZeroCardMaterial.blur ? 0.74 : 0.62;
+    final tintAlpha = switch (settings.extras.bgCards) {
+      ZeroCardMaterial.solid => 1.0,
+      ZeroCardMaterial.blur => 0.68,
+      ZeroCardMaterial.liquid => 0.54,
+      ZeroCardMaterial.hyper => 0.48,
+    };
 
     Widget content = Padding(padding: padding, child: child);
     if (glass) {
@@ -258,9 +263,11 @@ class ZeroCard extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Colors.white.withValues(alpha: 0.16),
-                      Colors.transparent,
-                      Colors.white.withValues(alpha: 0.08),
+                      Colors.white.withValues(alpha: settings.extras.bgCards == ZeroCardMaterial.hyper ? 0.3 : 0.22),
+                      settings.extras.bgCards == ZeroCardMaterial.hyper
+                          ? colors.accent.withValues(alpha: 0.1)
+                          : Colors.transparent,
+                      Colors.white.withValues(alpha: 0.1),
                     ],
                   ),
                 ),
@@ -603,7 +610,6 @@ class _ZeroOptionRowState<T> extends State<ZeroOptionRow<T>> {
       },
     );
     overlay.insert(_entry!);
-    zeroHaptic(context, impact: true);
   }
 
   @override
@@ -934,12 +940,17 @@ class ZeroGlassSurface extends StatelessWidget {
     final intensity = settings.glassIntensity / 100;
     final sigma = switch (glassMode) {
       ZeroGlassMode.off => 0.0,
-      ZeroGlassMode.frosted => 8.0 * intensity,
-      ZeroGlassMode.liquid => 12.0 * intensity,
-      ZeroGlassMode.hyper => 16.0 * intensity,
+      ZeroGlassMode.frosted => 10.0 * intensity,
+      ZeroGlassMode.liquid => 14.0 * intensity,
+      ZeroGlassMode.hyper => 18.0 * intensity,
     };
     final liquid = glassMode == ZeroGlassMode.liquid || glassMode == ZeroGlassMode.hyper;
-    final tint = glassMode == ZeroGlassMode.frosted ? 0.7 : (glassMode == ZeroGlassMode.hyper ? 0.52 : 0.58);
+    final tint = switch (glassMode) {
+      ZeroGlassMode.frosted => 0.62,
+      ZeroGlassMode.liquid => 0.5,
+      ZeroGlassMode.hyper => 0.44,
+      ZeroGlassMode.off => 1.0,
+    };
     return ClipRRect(
       borderRadius: borderRadius,
       child: BackdropFilter(
@@ -949,8 +960,8 @@ class ZeroGlassSurface extends StatelessWidget {
             color: colors.card.withValues(alpha: tint),
             borderRadius: borderRadius,
             border: Border.all(
-              color: Colors.white.withValues(alpha: liquid ? 0.36 : 0.18),
-              width: 0.8,
+              color: Colors.white.withValues(alpha: liquid ? 0.44 : 0.26),
+              width: liquid ? 1.0 : 0.8,
             ),
           ),
           foregroundDecoration: liquid
@@ -960,9 +971,11 @@ class ZeroGlassSurface extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Colors.white.withValues(alpha: glassMode == ZeroGlassMode.hyper ? 0.22 : 0.16),
-                      Colors.transparent,
-                      Colors.white.withValues(alpha: 0.08),
+                      Colors.white.withValues(alpha: glassMode == ZeroGlassMode.hyper ? 0.34 : 0.26),
+                      glassMode == ZeroGlassMode.hyper
+                          ? colors.accent.withValues(alpha: 0.12)
+                          : Colors.transparent,
+                      Colors.white.withValues(alpha: glassMode == ZeroGlassMode.hyper ? 0.12 : 0.1),
                     ],
                   ),
                 )

@@ -46,12 +46,12 @@ class ZeroHomeHeader extends ConsumerWidget {
             (connected ? colors.success : colors.accent).withValues(alpha: context.zeroIsDark ? 0.22 : 0.15),
             colors.card,
           ),
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-          child: Stack(
+          padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
+          child: Row(
             children: [
-              Padding(
-                padding: const EdgeInsets.only(right: 92),
+              Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -70,15 +70,12 @@ class ZeroHomeHeader extends ConsumerWidget {
                   ],
                 ),
               ),
-              Positioned(
-                right: -30,
-                bottom: -36,
-                child: ZeroCheckRing(
-                  size: 132,
-                  color: connected ? colors.success : (auth.isAuthenticated ? colors.muted : colors.danger),
-                  showCheck: connected,
-                  showCross: !auth.isAuthenticated,
-                ),
+              const SizedBox(width: 12),
+              ZeroCheckRing(
+                size: 82,
+                color: connected ? colors.success : (auth.isAuthenticated ? colors.muted : colors.danger),
+                showCheck: connected,
+                showCross: !auth.isAuthenticated,
               ),
             ],
           ),
