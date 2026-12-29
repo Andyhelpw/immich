@@ -439,6 +439,24 @@ ThemeData applyZeroThemeData({
       }),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
+    menuTheme: MenuThemeData(
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(card),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        shadowColor: const WidgetStatePropertyAll(Colors.black26),
+        elevation: const WidgetStatePropertyAll(3),
+        padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 6)),
+        shape: WidgetStatePropertyAll(zeroShapeBorder(miuix ? 20 : 14, smooth)),
+      ),
+    ),
+    menuButtonTheme: MenuButtonThemeData(
+      style: MenuItemButton.styleFrom(
+        foregroundColor: scheme.onSurface,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        shape: zeroShapeBorder(14, smooth),
+        textStyle: base.textTheme.bodyMedium?.copyWith(fontSize: 15, fontWeight: FontWeight.w500),
+      ),
+    ),
     navigationBarTheme: base.navigationBarTheme.copyWith(
       backgroundColor: hasBackground ? scheme.surfaceContainer.withValues(alpha: 0.86) : scheme.surfaceContainer,
       surfaceTintColor: Colors.transparent,

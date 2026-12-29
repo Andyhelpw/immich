@@ -122,7 +122,10 @@ class _ZeroHomeBackgroundPageState extends State<ZeroHomeBackgroundPage> {
                 selected: settings.extras.bgCards,
                 labelOf: (value) => t(value.labelKey),
                 onChanged: (value) => controller.update(
-                  (current) => current.copyWith(extras: current.extras.copyWith(bgCards: value)),
+                  (current) => current.copyWith(
+                    glassMode: zeroGlassModeForCardMaterial(value),
+                    extras: current.extras.copyWith(bgCards: value),
+                  ),
                 ),
               ),
               ZeroOptionRow<ZeroBackgroundScope>(

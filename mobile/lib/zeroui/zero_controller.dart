@@ -44,7 +44,7 @@ class ZeroUiController extends ChangeNotifier {
       if (await file.exists()) {
         final decoded = jsonDecode(await file.readAsString());
         if (decoded is Map) {
-          _settings = ZeroUiSettings.fromJson(decoded.cast<String, Object?>());
+          _settings = zeroNormalizeGlassSettings(ZeroUiSettings.fromJson(decoded.cast<String, Object?>()));
         }
       }
       await _pruneBackgrounds();
@@ -57,7 +57,7 @@ class ZeroUiController extends ChangeNotifier {
   }
 
   void update(ZeroUiSettings Function(ZeroUiSettings current) transform) {
-    final next = transform(_settings);
+    final next = zeroNormalizeGlassSettings(transform(_settings));
     if (jsonEncode(next.toJson()) == jsonEncode(_settings.toJson())) {
       return;
     }

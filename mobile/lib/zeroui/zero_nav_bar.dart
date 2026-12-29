@@ -82,6 +82,7 @@ class _ZeroBottomNavigationBarState extends State<ZeroBottomNavigationBar> {
     final glassMode = zeroEffectiveGlassMode(settings);
     final glass = glassMode != ZeroGlassMode.off;
     final draggable = glassMode == ZeroGlassMode.liquid || glassMode == ZeroGlassMode.hyper;
+    final hyper = glassMode == ZeroGlassMode.hyper;
     final intensity = settings.glassIntensity / 100;
     final blurSigma = switch (glassMode) {
       ZeroGlassMode.off => 0.0,
@@ -189,7 +190,7 @@ class _ZeroBottomNavigationBarState extends State<ZeroBottomNavigationBar> {
       );
     }
     Widget content = Container(
-      height: showLabels ? 66 : 58,
+      height: showLabels ? (hyper ? 72 : 66) : (hyper ? 64 : 58),
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: glass
@@ -241,13 +242,13 @@ class _ZeroBottomNavigationBarState extends State<ZeroBottomNavigationBar> {
       top: false,
       minimum: const EdgeInsets.only(bottom: 10),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+        padding: EdgeInsets.symmetric(horizontal: hyper ? 12 : 24),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Flexible(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 380),
+                constraints: BoxConstraints(maxWidth: hyper ? double.infinity : 380),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(32),
@@ -410,9 +411,11 @@ class ZeroNavigationRailView extends StatelessWidget {
         borderRadius: BorderRadius.circular(32),
         border: Border.all(
           color: glass
-              ? Colors.white.withValues(alpha: glassMode == ZeroGlassMode.frosted ? 0.18 : 0.32)
+              ? Colors.white.withValues(
+                  alpha: glassMode == ZeroGlassMode.frosted ? 0.3 : (glassMode == ZeroGlassMode.hyper ? 0.5 : 0.44),
+                )
               : colors.outline.withValues(alpha: 0.5),
-          width: 0.6,
+          width: glass ? 1.0 : 0.6,
         ),
       ),
       foregroundDecoration:
@@ -424,9 +427,11 @@ class ZeroNavigationRailView extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Colors.white.withValues(alpha: glassMode == ZeroGlassMode.hyper ? 0.24 : 0.16),
-                  Colors.transparent,
-                  Colors.white.withValues(alpha: 0.08),
+                  Colors.white.withValues(alpha: glassMode == ZeroGlassMode.hyper ? 0.34 : 0.26),
+                  glassMode == ZeroGlassMode.hyper
+                      ? colors.accent.withValues(alpha: 0.12)
+                      : Colors.transparent,
+                  Colors.white.withValues(alpha: glassMode == ZeroGlassMode.hyper ? 0.12 : 0.1),
                 ],
               ),
             )

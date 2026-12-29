@@ -49,11 +49,11 @@ class ZeroHomeHeader extends ConsumerWidget {
               : colors.accentContainer,
           padding: EdgeInsets.zero,
           child: SizedBox(
-            height: 152,
+            height: 172,
             child: Stack(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 16, 100, 16),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 100, 16),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,

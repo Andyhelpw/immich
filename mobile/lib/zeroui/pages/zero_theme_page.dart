@@ -206,24 +206,6 @@ class ZeroThemePage extends ConsumerWidget {
                 labelOf: (value) => t(value.labelKey),
                 onChanged: (value) => controller.update((current) => current.copyWith(uiStyle: value)),
               ),
-              if (miuix) ...[
-                ZeroOptionRow<ZeroGlassMode>(
-                  title: t('advanced_material'),
-                  summary: t('advanced_material_sub'),
-                  icon: _iconMaterial,
-                  values: ZeroGlassMode.values,
-                  selected: settings.glassMode,
-                  labelOf: (value) => t(value.labelKey),
-                  onChanged: (value) => controller.update((current) => current.copyWith(glassMode: value)),
-                ),
-                if (zeroEffectiveGlassMode(settings) != ZeroGlassMode.off)
-                  ZeroArrowRow(
-                    title: t('glass_intensity'),
-                    summary: t('glass_intensity_sub'),
-                    icon: _iconGlass,
-                    onTap: () => push(const ZeroGlassIntensityPage()),
-                  ),
-              ],
               ZeroOptionRow<ZeroIconStyle>(
                 title: t('icon_style'),
                 summary: t('icon_style_sub'),
@@ -313,6 +295,37 @@ class ZeroThemePage extends ConsumerWidget {
             ],
           ),
         ),
+        if (miuix) ...[
+          ZeroSectionTitle(t('glass_section')),
+          ZeroCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                ZeroOptionRow<ZeroGlassMode>(
+                  title: t('advanced_material'),
+                  summary: t('advanced_material_sub'),
+                  icon: _iconMaterial,
+                  values: ZeroGlassMode.values,
+                  selected: settings.glassMode,
+                  labelOf: (value) => t(value.labelKey),
+                  onChanged: (value) => controller.update(
+                    (current) => current.copyWith(
+                      glassMode: value,
+                      extras: current.extras.copyWith(bgCards: zeroCardMaterialForGlass(value)),
+                    ),
+                  ),
+                ),
+                if (zeroEffectiveGlassMode(settings) != ZeroGlassMode.off)
+                  ZeroArrowRow(
+                    title: t('glass_intensity'),
+                    summary: t('glass_intensity_sub'),
+                    icon: _iconGlass,
+                    onTap: () => push(const ZeroGlassIntensityPage()),
+                  ),
+              ],
+            ),
+          ),
+        ],
         ZeroSectionTitle(t('theme_section_home')),
         ZeroCard(
           padding: EdgeInsets.zero,

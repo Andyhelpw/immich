@@ -80,6 +80,38 @@ enum ZeroCardMaterial {
   final String labelKey;
 }
 
+
+ZeroCardMaterial zeroCardMaterialForGlass(ZeroGlassMode mode) {
+  return switch (mode) {
+    ZeroGlassMode.off => ZeroCardMaterial.solid,
+    ZeroGlassMode.frosted => ZeroCardMaterial.blur,
+    ZeroGlassMode.liquid => ZeroCardMaterial.liquid,
+    ZeroGlassMode.hyper => ZeroCardMaterial.hyper,
+  };
+}
+
+ZeroGlassMode zeroGlassModeForCardMaterial(ZeroCardMaterial material) {
+  return switch (material) {
+    ZeroCardMaterial.solid => ZeroGlassMode.off,
+    ZeroCardMaterial.blur => ZeroGlassMode.frosted,
+    ZeroCardMaterial.liquid => ZeroGlassMode.liquid,
+    ZeroCardMaterial.hyper => ZeroGlassMode.hyper,
+  };
+}
+
+ZeroUiSettings zeroNormalizeGlassSettings(ZeroUiSettings settings) {
+  if (settings.glassMode != ZeroGlassMode.off) {
+    final material = zeroCardMaterialForGlass(settings.glassMode);
+    if (settings.extras.bgCards == material) {
+      return settings;
+    }
+    return settings.copyWith(extras: settings.extras.copyWith(bgCards: material));
+  }
+  if (settings.extras.bgCards != ZeroCardMaterial.solid) {
+    return settings.copyWith(glassMode: zeroGlassModeForCardMaterial(settings.extras.bgCards));
+  }
+  return settings;
+}
 enum ZeroListDensity {
   standard('list_density_standard'),
   compact('list_density_compact');
