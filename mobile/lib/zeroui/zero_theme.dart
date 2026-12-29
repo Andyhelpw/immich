@@ -443,7 +443,6 @@ ThemeData applyZeroThemeData({
       style: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(card),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-        shadowColor: const WidgetStatePropertyAll(Colors.black26),
         elevation: const WidgetStatePropertyAll(3),
         padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 6)),
         shape: WidgetStatePropertyAll(zeroShapeBorder(miuix ? 20 : 14, smooth)),
