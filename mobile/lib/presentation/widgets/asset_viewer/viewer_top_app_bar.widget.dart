@@ -162,7 +162,8 @@ class _AppBarBackButton extends ConsumerWidget {
             color: showingDetails
                 ? context.colorScheme.surfaceContainer.withValues(alpha: 0.86)
                 : Colors.black.withValues(alpha: 0.3),
-            shape: const CircleBorder(side: BorderSide(color: Colors.white24)),
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white24),
           ),
           child: IconButton(
             padding: const EdgeInsets.all(10),

@@ -81,6 +81,13 @@ enum ZeroCardMaterial {
 }
 
 
+ZeroGlassMode zeroEffectiveGlassMode(ZeroUiSettings settings) {
+  if (settings.glassMode != ZeroGlassMode.off) {
+    return settings.glassMode;
+  }
+  return zeroGlassModeForCardMaterial(settings.extras.bgCards);
+}
+
 ZeroCardMaterial zeroCardMaterialForGlass(ZeroGlassMode mode) {
   return switch (mode) {
     ZeroGlassMode.off => ZeroCardMaterial.solid,
