@@ -20,6 +20,7 @@ import 'package:immich_mobile/providers/sync_status.provider.dart';
 import 'package:immich_mobile/providers/user.provider.dart';
 import 'package:immich_mobile/routing/router.dart';
 import 'package:immich_mobile/widgets/backup/backup_info_card.dart';
+import 'package:immich_mobile/zeroui/zero_components.dart';
 import 'package:immich_ui/immich_ui.dart';
 import 'package:logging/logging.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -370,13 +371,9 @@ class _BackupAlbumSelectionCard extends ConsumerWidget {
       }
     }
 
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.all(Radius.circular(20)),
-        side: BorderSide(color: context.colorScheme.outlineVariant, width: 1),
-      ),
-      elevation: 0,
-      borderOnForeground: false,
+    return ZeroCard(
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      padding: EdgeInsets.zero,
       child: ListTile(
         minVerticalPadding: 18,
         title: Text(context.t.backup_controller_page_albums, style: context.textTheme.titleMedium),
@@ -454,13 +451,9 @@ class _RemainderCard extends ConsumerWidget {
     final remainderCount = ref.watch(backupProvider.select((p) => p.remainderCount));
     final syncStatus = ref.watch(syncStatusProvider);
 
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.all(Radius.circular(20)),
-        side: BorderSide(color: context.colorScheme.outlineVariant, width: 1),
-      ),
-      elevation: 0,
-      borderOnForeground: false,
+    return ZeroCard(
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           ListTile(

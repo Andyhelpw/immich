@@ -411,6 +411,44 @@ ThemeData applyZeroThemeData({
         textStyle: const TextStyle(fontWeight: FontWeight.w600),
       ),
     ),
+    checkboxTheme: CheckboxThemeData(
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(5))),
+      side: BorderSide(color: scheme.outlineVariant, width: 1.2),
+      fillColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return scheme.primary;
+        }
+        return Colors.transparent;
+      }),
+      checkColor: WidgetStatePropertyAll(scheme.onPrimary),
+    ),
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return scheme.primary;
+        }
+        return scheme.outline;
+      }),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        shape: const WidgetStatePropertyAll(StadiumBorder()),
+        side: const WidgetStatePropertyAll(BorderSide.none),
+        textStyle: WidgetStatePropertyAll(base.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w500)),
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return scheme.primaryContainer;
+          }
+          return scheme.surfaceContainer;
+        }),
+        foregroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return scheme.onPrimaryContainer;
+          }
+          return scheme.onSurfaceVariant;
+        }),
+      ),
+    ),
     chipTheme: base.chipTheme.copyWith(
       side: BorderSide.none,
       shape: const StadiumBorder(),

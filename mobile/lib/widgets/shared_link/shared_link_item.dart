@@ -17,6 +17,7 @@ import 'package:immich_mobile/utils/url_helper.dart';
 import 'package:immich_mobile/widgets/common/confirm_dialog.dart';
 import 'package:immich_mobile/widgets/common/immich_toast.dart';
 import 'package:immich_mobile/widgets/search/thumbnail_with_info.dart';
+import 'package:immich_mobile/zeroui/zero_components.dart';
 
 class SharedLinkItem extends ConsumerWidget {
   final SharedLink sharedLink;
@@ -105,9 +106,12 @@ class SharedLinkItem extends ConsumerWidget {
         height: imageSize * 1.2,
         width: imageSize,
         child: thumbnailUrl == null
-            ? const Card(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
-                child: Icon(Icons.image_not_supported_outlined),
+            ? DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Icon(Icons.image_not_supported_outlined),
               )
             : ThumbnailWithInfo(
                 imageUrl: thumbnailUrl,
@@ -120,10 +124,16 @@ class SharedLinkItem extends ConsumerWidget {
     }
 
     Widget buildInfoChip(String labelText) {
-      return Card.outlined(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Text(labelText, style: const TextStyle(fontSize: 11)),
+      final scheme = Theme.of(context).colorScheme;
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Text(
+          labelText,
+          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: scheme.onSurfaceVariant),
         ),
       );
     }
@@ -147,13 +157,18 @@ class SharedLinkItem extends ConsumerWidget {
           Text(
             sharedLink.title,
             style: TextStyle(
-              color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.bold,
+              color: Theme.of(context).colorScheme.onSurface,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
               overflow: TextOverflow.ellipsis,
             ),
           ),
           if (sharedLink.description?.isNotEmpty ?? false)
-            Text(sharedLink.description!, overflow: TextOverflow.ellipsis),
+            Text(
+              sharedLink.description!,
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
+              overflow: TextOverflow.ellipsis,
+            ),
           buildExpiryDuration(context),
           buildShareParameterInfos(),
         ],
@@ -186,18 +201,22 @@ class SharedLinkItem extends ConsumerWidget {
 
         return false;
       },
-      child: InkWell(
-        onTap: () => context.pushRoute(SharedLinkEditRoute(existingLink: sharedLink)),
-        onLongPress: copyShareLinkToClipboard,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              buildThumbnail(),
-              const SizedBox(width: 12),
-              Expanded(child: buildSharedLinkDetails()),
-            ],
+      child: ZeroCard(
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        padding: EdgeInsets.zero,
+        child: InkWell(
+          onTap: () => context.pushRoute(SharedLinkEditRoute(existingLink: sharedLink)),
+          onLongPress: copyShareLinkToClipboard,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                buildThumbnail(),
+                const SizedBox(width: 12),
+                Expanded(child: buildSharedLinkDetails()),
+              ],
+            ),
           ),
         ),
       ),
