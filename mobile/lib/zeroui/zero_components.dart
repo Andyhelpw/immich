@@ -228,20 +228,21 @@ class ZeroCard extends StatelessWidget {
         ? ContinuousRectangleBorder(borderRadius: liquidBorderRadius, side: liquidSide)
         : RoundedRectangleBorder(borderRadius: liquidBorderRadius, side: liquidSide);
     final cardColor = color ?? colors.card;
-    final glass = settings.hasBackground && settings.extras.bgCards != ZeroCardMaterial.solid && color == null;
-    final liquid = settings.extras.bgCards == ZeroCardMaterial.liquid || settings.extras.bgCards == ZeroCardMaterial.hyper;
+    final glassMode = zeroEffectiveGlassMode(settings);
+    final glass = color == null && glassMode != ZeroGlassMode.off;
+    final liquid = glassMode == ZeroGlassMode.liquid || glassMode == ZeroGlassMode.hyper;
     final intensity = settings.glassIntensity / 100;
-    final blurSigma = switch (settings.extras.bgCards) {
-      ZeroCardMaterial.blur => 6.0 * intensity,
-      ZeroCardMaterial.liquid => 10.0 * intensity,
-      ZeroCardMaterial.hyper => 14.0 * intensity,
-      ZeroCardMaterial.solid => 0.0,
+    final blurSigma = switch (glassMode) {
+      ZeroGlassMode.frosted => 6.0 * intensity,
+      ZeroGlassMode.liquid => 10.0 * intensity,
+      ZeroGlassMode.hyper => 14.0 * intensity,
+      ZeroGlassMode.off => 0.0,
     };
-    final tintAlpha = switch (settings.extras.bgCards) {
-      ZeroCardMaterial.solid => 1.0,
-      ZeroCardMaterial.blur => 0.68,
-      ZeroCardMaterial.liquid => 0.54,
-      ZeroCardMaterial.hyper => 0.48,
+    final tintAlpha = switch (glassMode) {
+      ZeroGlassMode.off => 1.0,
+      ZeroGlassMode.frosted => 0.68,
+      ZeroGlassMode.liquid => 0.54,
+      ZeroGlassMode.hyper => 0.48,
     };
 
     Widget content = Padding(padding: padding, child: child);
@@ -263,8 +264,8 @@ class ZeroCard extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Colors.white.withValues(alpha: settings.extras.bgCards == ZeroCardMaterial.hyper ? 0.3 : 0.22),
-                      settings.extras.bgCards == ZeroCardMaterial.hyper
+                      Colors.white.withValues(alpha: glassMode == ZeroGlassMode.hyper ? 0.3 : 0.22),
+                      glassMode == ZeroGlassMode.hyper
                           ? colors.accent.withValues(alpha: 0.1)
                           : Colors.transparent,
                       Colors.white.withValues(alpha: 0.1),
@@ -304,6 +305,22 @@ class ZeroSectionTitle extends StatelessWidget {
         label,
         style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: colors.muted),
       ),
+    );
+  }
+}
+
+class ZeroRowDivider extends StatelessWidget {
+  const ZeroRowDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZeroColors.of(context);
+    return Divider(
+      height: 1,
+      thickness: 1,
+      indent: 16,
+      endIndent: 16,
+      color: colors.outline.withValues(alpha: 0.35),
     );
   }
 }
@@ -537,6 +554,7 @@ class ZeroOptionRow<T> extends StatefulWidget {
 }
 
 class _ZeroOptionRowState<T> extends State<ZeroOptionRow<T>> {
+  final GlobalKey _rowKey = GlobalKey();
   OverlayEntry? _entry;
 
   @override
@@ -555,7 +573,7 @@ class _ZeroOptionRowState<T> extends State<ZeroOptionRow<T>> {
       return;
     }
     _close();
-    final box = context.findRenderObject() as RenderBox?;
+    final box = _rowKey.currentContext?.findRenderObject() as RenderBox?;
     final overlay = Overlay.of(context, rootOverlay: true);
     if (box == null || !box.hasSize) {
       return;
@@ -563,9 +581,8 @@ class _ZeroOptionRowState<T> extends State<ZeroOptionRow<T>> {
     final media = MediaQuery.of(context);
     final origin = box.localToGlobal(Offset.zero);
     final rowSize = box.size;
-    final itemHeight = 48.0;
     final menuWidth = math.min(220.0, media.size.width - 24);
-    final menuHeight = math.min(widget.values.length * itemHeight + 16, media.size.height * 0.6);
+    final menuHeight = math.min(widget.values.length * 46.0 + 12.0, 320.0);
     final spaceBelow = media.size.height - media.padding.bottom - (origin.dy + rowSize.height);
     final openAbove = spaceBelow < menuHeight + 8 && origin.dy > menuHeight;
     final topLimit = media.padding.top + 8;
@@ -615,30 +632,33 @@ class _ZeroOptionRowState<T> extends State<ZeroOptionRow<T>> {
   @override
   Widget build(BuildContext context) {
     final colors = ZeroColors.of(context);
-    return ZeroListRow(
-      title: widget.title,
-      summary: widget.summary,
-      icon: widget.icon,
-      enabled: widget.enabled,
-      onTap: _open,
-      endActions: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            widget.labelOf(widget.selected),
-            style: TextStyle(
-              fontSize: 14,
-              color: colors.muted.withValues(alpha: widget.enabled ? 1 : 0.5),
-              fontWeight: FontWeight.w500,
+    return KeyedSubtree(
+      key: _rowKey,
+      child: ZeroListRow(
+        title: widget.title,
+        summary: widget.summary,
+        icon: widget.icon,
+        enabled: widget.enabled,
+        onTap: _open,
+        endActions: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              widget.labelOf(widget.selected),
+              style: TextStyle(
+                fontSize: 14,
+                color: colors.muted.withValues(alpha: widget.enabled ? 1 : 0.5),
+                fontWeight: FontWeight.w500,
+              ),
             ),
-          ),
-          const SizedBox(width: 2),
-          Icon(
-            Icons.unfold_more_rounded,
-            size: 20,
-            color: colors.muted.withValues(alpha: widget.enabled ? 1 : 0.5),
-          ),
-        ],
+            const SizedBox(width: 2),
+            Icon(
+              Icons.unfold_more_rounded,
+              size: 20,
+              color: colors.muted.withValues(alpha: widget.enabled ? 1 : 0.5),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -901,7 +921,7 @@ class ZeroButton extends StatelessWidget {
 }
 
 bool zeroGlassActive(ZeroUiSettings settings) {
-  return settings.glassMode == ZeroGlassMode.liquid || settings.glassMode == ZeroGlassMode.hyper;
+  return zeroEffectiveGlassMode(settings) != ZeroGlassMode.off;
 }
 
 class ZeroGlassSurface extends StatelessWidget {
@@ -928,7 +948,7 @@ class ZeroGlassSurface extends StatelessWidget {
       );
     }
     final settings = controller.settings;
-    final glassMode = settings.glassMode;
+    final glassMode = zeroEffectiveGlassMode(settings);
     final intensity = settings.glassIntensity / 100;
     final sigma = switch (glassMode) {
       ZeroGlassMode.off => 0.0,

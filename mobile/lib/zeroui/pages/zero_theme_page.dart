@@ -216,7 +216,7 @@ class ZeroThemePage extends ConsumerWidget {
                   labelOf: (value) => t(value.labelKey),
                   onChanged: (value) => controller.update((current) => current.copyWith(glassMode: value)),
                 ),
-                if (settings.glassMode != ZeroGlassMode.off)
+                if (zeroEffectiveGlassMode(settings) != ZeroGlassMode.off)
                   ZeroArrowRow(
                     title: t('glass_intensity'),
                     summary: t('glass_intensity_sub'),

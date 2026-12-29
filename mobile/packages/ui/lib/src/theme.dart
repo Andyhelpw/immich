@@ -19,22 +19,29 @@ class ImmichThemeProvider extends StatelessWidget {
         brightness: colorScheme.brightness,
         inputDecorationTheme: InputDecorationTheme(
           floatingLabelBehavior: FloatingLabelBehavior.always,
+          filled: true,
+          fillColor: colorScheme.surfaceContainerHigh,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           border: WidgetStateInputBorder.resolveWith((states) {
             final color = states.contains(WidgetState.error)
                 ? colorScheme.error
                 : states.contains(WidgetState.focused)
                 ? colorScheme.primary
-                : colorScheme.outline;
+                : Colors.transparent;
             return OutlineInputBorder(
-              borderSide: BorderSide(color: color),
-              borderRadius: const BorderRadius.all(Radius.circular(ImmichRadius.md)),
+              borderSide: BorderSide(color: color, width: states.contains(WidgetState.focused) ? 1.5 : 0),
+              borderRadius: const BorderRadius.all(Radius.circular(16)),
             );
           }),
           labelStyle: WidgetStateTextStyle.resolveWith((states) {
-            final color = states.contains(WidgetState.error) ? colorScheme.error : colorScheme.primary;
-            return TextStyle(color: color, fontWeight: FontWeight.w600);
+            final color = states.contains(WidgetState.error)
+                ? colorScheme.error
+                : states.contains(WidgetState.focused)
+                ? colorScheme.primary
+                : colorScheme.onSurfaceVariant;
+            return TextStyle(color: color, fontWeight: FontWeight.w500);
           }),
-          hintStyle: const TextStyle(fontSize: ImmichTextSize.body),
+          hintStyle: TextStyle(fontSize: ImmichTextSize.body, color: colorScheme.onSurfaceVariant),
           errorStyle: TextStyle(color: colorScheme.error, fontWeight: FontWeight.w600),
         ),
       ),

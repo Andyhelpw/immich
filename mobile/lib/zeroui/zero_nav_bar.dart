@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -78,7 +79,7 @@ class _ZeroBottomNavigationBarState extends State<ZeroBottomNavigationBar> {
     final dark = context.zeroIsDark;
     final labelMode = settings.extras.navLabels;
     final showLabels = labelMode != ZeroNavLabelMode.iconOnly;
-    final glassMode = settings.glassMode;
+    final glassMode = zeroEffectiveGlassMode(settings);
     final glass = glassMode != ZeroGlassMode.off;
     final draggable = glassMode == ZeroGlassMode.liquid || glassMode == ZeroGlassMode.hyper;
     final intensity = settings.glassIntensity / 100;
@@ -142,10 +143,41 @@ class _ZeroBottomNavigationBarState extends State<ZeroBottomNavigationBar> {
                   top: 0,
                   bottom: 0,
                   width: itemWidth,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: selectedColor,
-                      borderRadius: BorderRadius.circular(26),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(26),
+                    child: BackdropFilter(
+                      filter: ImageFilter.compose(
+                        outer: ImageFilter.blur(sigmaX: 3 * intensity, sigmaY: 3 * intensity),
+                        inner: ImageFilter.matrix(
+                          Float64List.fromList([
+                            1.06, 0, 0, 0,
+                            0, 1.06, 0, 0,
+                            0, 0, 1, 0,
+                            0, 0, 0, 1,
+                          ]),
+                        ),
+                      ),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: glassMode == ZeroGlassMode.hyper
+                              ? colors.accent.withValues(alpha: 0.16)
+                              : Colors.white.withValues(alpha: dark ? 0.12 : 0.34),
+                          borderRadius: BorderRadius.circular(26),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.55),
+                            width: 0.8,
+                          ),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Colors.white.withValues(alpha: 0.42),
+                              Colors.white.withValues(alpha: 0.08),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -358,7 +390,8 @@ class ZeroNavigationRailView extends StatelessWidget {
     final dark = context.zeroIsDark;
     final selectedColor = colors.content.withValues(alpha: dark ? 0.14 : 0.08);
     final labelMode = settings.extras.navLabels;
-    final glass = settings.glassMode != ZeroGlassMode.off;
+    final glassMode = zeroEffectiveGlassMode(settings);
+    final glass = glassMode != ZeroGlassMode.off;
     final intensity = settings.glassIntensity / 100;
     Widget rail = Container(
       width: 72,
@@ -366,7 +399,7 @@ class ZeroNavigationRailView extends StatelessWidget {
       decoration: BoxDecoration(
         color: glass
             ? colors.card.withValues(
-                alpha: switch (settings.glassMode) {
+                alpha: switch (glassMode) {
                   ZeroGlassMode.frosted => 0.58,
                   ZeroGlassMode.liquid => 0.46,
                   ZeroGlassMode.hyper => 0.4,
@@ -377,21 +410,21 @@ class ZeroNavigationRailView extends StatelessWidget {
         borderRadius: BorderRadius.circular(32),
         border: Border.all(
           color: glass
-              ? Colors.white.withValues(alpha: settings.glassMode == ZeroGlassMode.frosted ? 0.18 : 0.32)
+              ? Colors.white.withValues(alpha: glassMode == ZeroGlassMode.frosted ? 0.18 : 0.32)
               : colors.outline.withValues(alpha: 0.5),
           width: 0.6,
         ),
       ),
       foregroundDecoration:
           glass &&
-              (settings.glassMode == ZeroGlassMode.liquid || settings.glassMode == ZeroGlassMode.hyper)
+              (glassMode == ZeroGlassMode.liquid || glassMode == ZeroGlassMode.hyper)
           ? BoxDecoration(
               borderRadius: BorderRadius.circular(32),
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Colors.white.withValues(alpha: settings.glassMode == ZeroGlassMode.hyper ? 0.24 : 0.16),
+                  Colors.white.withValues(alpha: glassMode == ZeroGlassMode.hyper ? 0.24 : 0.16),
                   Colors.transparent,
                   Colors.white.withValues(alpha: 0.08),
                 ],
@@ -465,7 +498,7 @@ class ZeroNavigationRailView extends StatelessWidget {
       ),
     );
     if (glass) {
-      final sigma = intensity * (settings.glassMode == ZeroGlassMode.hyper ? 18 : 12);
+      final sigma = intensity * (glassMode == ZeroGlassMode.hyper ? 18 : 12);
       rail = ClipRRect(
         borderRadius: BorderRadius.circular(32),
         child: BackdropFilter(

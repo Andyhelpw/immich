@@ -17,16 +17,21 @@ class SearchDropdown<T> extends StatelessWidget {
   final Widget? leadingIcon;
 
   static const WidgetStatePropertyAll<EdgeInsetsGeometry> _optionPadding = WidgetStatePropertyAll<EdgeInsetsGeometry>(
-    EdgeInsetsDirectional.fromSTEB(16, 0, 16, 0),
+    EdgeInsetsDirectional.fromSTEB(12, 0, 12, 0),
   );
 
   @override
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
     final maxMenuHeight = mediaQuery.size.height * 0.5 - mediaQuery.viewPadding.bottom;
-    const menuStyle = MenuStyle(
-      shape: WidgetStatePropertyAll<OutlinedBorder>(
-        RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(15))),
+    final scheme = Theme.of(context).colorScheme;
+    final menuStyle = MenuStyle(
+      backgroundColor: WidgetStatePropertyAll<Color>(scheme.surfaceContainer),
+      surfaceTintColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
+      elevation: const WidgetStatePropertyAll<double>(3),
+      padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(EdgeInsets.symmetric(vertical: 6)),
+      shape: const WidgetStatePropertyAll<OutlinedBorder>(
+        RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
       ),
     );
 
@@ -54,8 +59,8 @@ class SearchDropdown<T> extends StatelessWidget {
           dropdownMenuEntries: styledEntries,
           label: label,
           menuStyle: menuStyle,
-          trailingIcon: const Icon(Icons.arrow_drop_down_rounded),
-          selectedTrailingIcon: const Icon(Icons.arrow_drop_up_rounded),
+          trailingIcon: const Icon(Icons.unfold_more_rounded),
+          selectedTrailingIcon: const Icon(Icons.unfold_more_rounded),
           onSelected: onSelected,
         );
       },

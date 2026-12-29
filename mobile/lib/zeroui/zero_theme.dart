@@ -368,13 +368,15 @@ ThemeData applyZeroThemeData({
       textStyle: base.textTheme.bodyMedium?.copyWith(fontSize: 15, color: scheme.onSurface),
     ),
     listTileTheme: base.listTileTheme.copyWith(
+      tileColor: miuix ? card : null,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      horizontalTitleGap: 12,
       visualDensity: extras.listDensity == ZeroListDensity.compact ? VisualDensity.compact : VisualDensity.standard,
       minVerticalPadding: extras.listDensity == ZeroListDensity.compact ? 2 : 10,
       iconColor: scheme.onSurfaceVariant,
       textColor: scheme.onSurface,
-      titleTextStyle: base.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500, color: scheme.onSurface),
-      subtitleTextStyle: base.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+      titleTextStyle: base.textTheme.bodyLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w500, color: scheme.onSurface),
+      subtitleTextStyle: base.textTheme.bodyMedium?.copyWith(fontSize: 13, color: scheme.onSurfaceVariant, height: 1.3),
       shape: zeroShapeBorder(miuix ? 18 : 12, smooth),
     ),
     dividerTheme: base.dividerTheme.copyWith(

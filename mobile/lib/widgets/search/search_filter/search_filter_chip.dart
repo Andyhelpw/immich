@@ -11,33 +11,35 @@ class SearchFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (currentFilter != null) {
-      return GestureDetector(
-        onTap: onTap,
-        child: Card(
-          elevation: 0,
-          color: context.colorScheme.secondaryContainer,
-          shape: StadiumBorder(side: BorderSide(color: context.colorScheme.secondaryContainer)),
+    final scheme = Theme.of(context).colorScheme;
+    final active = currentFilter != null;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: Material(
+        color: active ? scheme.primaryContainer.withValues(alpha: 0.7) : scheme.surfaceContainer,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 14.0),
-            child: Row(children: [Icon(icon, size: 18), const SizedBox(width: 4.0), currentFilter!]),
-          ),
-        ),
-      );
-    }
-    return GestureDetector(
-      onTap: onTap,
-      child: Card(
-        elevation: 0,
-        shape: StadiumBorder(side: BorderSide(color: context.colorScheme.outline.withAlpha(15))),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 14.0),
-          child: Row(
-            children: [
-              Icon(icon, size: 18),
-              const SizedBox(width: 4.0),
-              Text(label, style: TextStyle(color: context.colorScheme.onSecondaryContainer)),
-            ],
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 18, color: active ? scheme.primary : scheme.onSurfaceVariant),
+                const SizedBox(width: 6),
+                if (currentFilter != null)
+                  DefaultTextStyle.merge(
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: scheme.onSurface),
+                    child: currentFilter!,
+                  )
+                else
+                  Text(
+                    label,
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: scheme.onSurfaceVariant),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
