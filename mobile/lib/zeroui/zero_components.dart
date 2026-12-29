@@ -901,8 +901,7 @@ class ZeroButton extends StatelessWidget {
 }
 
 bool zeroGlassActive(ZeroUiSettings settings) {
-  return settings.glassMode != ZeroGlassMode.off ||
-      (settings.hasBackground && settings.extras.bgCards != ZeroCardMaterial.solid);
+  return settings.glassMode == ZeroGlassMode.liquid || settings.glassMode == ZeroGlassMode.hyper;
 }
 
 class ZeroGlassSurface extends StatelessWidget {
@@ -929,14 +928,7 @@ class ZeroGlassSurface extends StatelessWidget {
       );
     }
     final settings = controller.settings;
-    final glassMode = settings.glassMode == ZeroGlassMode.off
-        ? switch (settings.extras.bgCards) {
-            ZeroCardMaterial.solid => ZeroGlassMode.off,
-            ZeroCardMaterial.blur => ZeroGlassMode.frosted,
-            ZeroCardMaterial.liquid => ZeroGlassMode.liquid,
-            ZeroCardMaterial.hyper => ZeroGlassMode.hyper,
-          }
-        : settings.glassMode;
+    final glassMode = settings.glassMode;
     final intensity = settings.glassIntensity / 100;
     final sigma = switch (glassMode) {
       ZeroGlassMode.off => 0.0,

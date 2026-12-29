@@ -185,6 +185,49 @@ bool zeroIsReducedMotion(ZeroUiSettings settings, bool systemReduced) {
   };
 }
 
+Widget _zeroRouteBackground(PageRoute<dynamic> route, BuildContext context, Widget child) {
+  if (!route.opaque) {
+    return child;
+  }
+  final settings = ZeroUiScope.maybeOf(context)?.settings;
+  if (settings == null || !settings.hasBackground) {
+    return child;
+  }
+  if (settings.extras.bgScope == ZeroBackgroundScope.all) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ZeroBackgroundImage(settings: settings, filePath: settings.homeBackground),
+        child,
+      ],
+    );
+  }
+  return ColoredBox(color: Theme.of(context).colorScheme.surface, child: child);
+}
+
+class _ZeroWrappedTransitionsBuilder extends PageTransitionsBuilder {
+  const _ZeroWrappedTransitionsBuilder(this.inner);
+
+  final PageTransitionsBuilder inner;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    return inner.buildTransitions(
+      route,
+      context,
+      animation,
+      secondaryAnimation,
+      _zeroRouteBackground(route, context, child),
+    );
+  }
+}
+
 class ZeroPageTransitionsBuilder extends PageTransitionsBuilder {
   const ZeroPageTransitionsBuilder({required this.transition, required this.reduced});
 
@@ -199,37 +242,22 @@ class ZeroPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final Widget result;
+    final content = _zeroRouteBackground(route, context, child);
     if (reduced || route.isFirst) {
-      result = FadeTransition(
+      return FadeTransition(
         opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
-        child: child,
+        child: content,
       );
-    } else {
-      final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
-      final slide = SlideTransition(
-        position: Tween<Offset>(begin: const Offset(0.08, 0), end: Offset.zero).animate(curved),
-        child: child,
-      );
-      result = transition == ZeroPageTransition.slide
-          ? slide
-          : FadeTransition(opacity: curved, child: slide);
     }
-    final controller = ZeroUiScope.maybeOf(context);
-    final settings = controller?.settings;
-    if (route.opaque && settings != null && settings.hasBackground) {
-      if (settings.extras.bgScope == ZeroBackgroundScope.all) {
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            ZeroBackgroundImage(settings: settings, filePath: settings.homeBackground),
-            result,
-          ],
-        );
-      }
-      return ColoredBox(color: Theme.of(context).colorScheme.surface, child: result);
+    final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+    final slide = SlideTransition(
+      position: Tween<Offset>(begin: const Offset(0.08, 0), end: Offset.zero).animate(curved),
+      child: content,
+    );
+    if (transition == ZeroPageTransition.slide) {
+      return slide;
     }
-    return result;
+    return FadeTransition(opacity: curved, child: slide);
   }
 }
 
@@ -452,8 +480,8 @@ PageTransitionsBuilder _resolveTransitionBuilder(
   ZeroUiSettings settings,
   bool reduced,
 ) {
-  if (platform == TargetPlatform.android && settings.predictiveBack == ZeroPredictiveBack.official) {
-    return PredictiveBackPageTransitionsBuilder();
+  if (platform == TargetPlatform.android && settings.predictiveBack != ZeroPredictiveBack.off) {
+    return _ZeroWrappedTransitionsBuilder(PredictiveBackPageTransitionsBuilder());
   }
   return ZeroPageTransitionsBuilder(
     transition: settings.extras.pageTransition,

@@ -75,7 +75,7 @@ class _BaseDraggableScrollableSheetState extends ConsumerState<BaseBottomSheet> 
       expand: widget.expand,
       shouldCloseOnMinExtent: widget.shouldCloseOnMinExtent,
       builder: (BuildContext context, ScrollController scrollController) {
-        final glass = ZeroGlassSurface.activeOf(context);
+        final glass = widget.backgroundColor == null && ZeroGlassSurface.activeOf(context);
         final card = Card(
           color: glass ? Colors.transparent : widget.backgroundColor ?? context.colorScheme.surfaceContainer,
           elevation: glass ? 0 : 3.0,

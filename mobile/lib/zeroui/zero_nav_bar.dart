@@ -19,7 +19,7 @@ class ZeroNavBarItem {
   final bool enabled;
 }
 
-class ZeroBottomNavigationBar extends StatelessWidget {
+class ZeroBottomNavigationBar extends StatefulWidget {
   const ZeroBottomNavigationBar({
     super.key,
     required this.items,
@@ -32,8 +32,27 @@ class ZeroBottomNavigationBar extends StatelessWidget {
   final ValueChanged<int> onSelected;
 
   @override
+  State<ZeroBottomNavigationBar> createState() => _ZeroBottomNavigationBarState();
+}
+
+class _ZeroBottomNavigationBarState extends State<ZeroBottomNavigationBar> {
+  double? _dragValue;
+  int? _lastNotified;
+
+  void _endDrag() {
+    if (_dragValue == null) {
+      return;
+    }
+    setState(() => _dragValue = null);
+    _lastNotified = null;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final settings = context.zero;
+    final items = widget.items;
+    final selectedIndex = widget.selectedIndex;
+    final onSelected = widget.onSelected;
     if (!context.zeroMiuix) {
       return SafeArea(
         top: false,
@@ -59,24 +78,91 @@ class ZeroBottomNavigationBar extends StatelessWidget {
     final dark = context.zeroIsDark;
     final labelMode = settings.extras.navLabels;
     final showLabels = labelMode != ZeroNavLabelMode.iconOnly;
-    final glass = settings.glassMode != ZeroGlassMode.off;
+    final glassMode = settings.glassMode;
+    final glass = glassMode != ZeroGlassMode.off;
+    final draggable = glassMode == ZeroGlassMode.liquid || glassMode == ZeroGlassMode.hyper;
     final intensity = settings.glassIntensity / 100;
-    final blurSigma = switch (settings.glassMode) {
+    final blurSigma = switch (glassMode) {
       ZeroGlassMode.off => 0.0,
       ZeroGlassMode.frosted => 10.0 * intensity,
       ZeroGlassMode.liquid => 14.0 * intensity,
       ZeroGlassMode.hyper => 18.0 * intensity,
     };
-    final liquid = settings.glassMode == ZeroGlassMode.liquid || settings.glassMode == ZeroGlassMode.hyper;
+    final liquid = draggable;
     final selectedColor = colors.content.withValues(alpha: dark ? 0.14 : 0.08);
+    final buttons = [
+      for (var i = 0; i < items.length; i++)
+        Expanded(
+          child: _ZeroNavButton(
+            item: items[i],
+            selected: i == selectedIndex,
+            labelMode: labelMode,
+            selectedColor: selectedColor,
+            showSelectedBackground: !draggable,
+            onTap: items[i].enabled ? () => onSelected(i) : null,
+          ),
+        ),
+    ];
+    Widget barChild = Row(children: buttons);
+    if (draggable && items.isNotEmpty) {
+      barChild = LayoutBuilder(
+        builder: (context, constraints) {
+          final itemWidth = constraints.maxWidth / items.length;
+          final value = (_dragValue ?? selectedIndex.toDouble()).clamp(0.0, (items.length - 1).toDouble()).toDouble();
+          void updateFromDx(double dx) {
+            final raw = (dx / itemWidth) - 0.5;
+            final clamped = raw.clamp(0.0, (items.length - 1).toDouble()).toDouble();
+            final nearest = clamped.round();
+            setState(() => _dragValue = clamped);
+            if (nearest != _lastNotified && nearest >= 0 && nearest < items.length && items[nearest].enabled) {
+              _lastNotified = nearest;
+              zeroHaptic(context);
+              onSelected(nearest);
+            }
+          }
 
+          return GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onHorizontalDragStart: (details) {
+              _lastNotified = selectedIndex;
+              updateFromDx(details.localPosition.dx);
+            },
+            onHorizontalDragUpdate: (details) => updateFromDx(details.localPosition.dx),
+            onHorizontalDragEnd: (_) => _endDrag(),
+            onHorizontalDragCancel: _endDrag,
+            child: Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                AnimatedPositioned(
+                  duration: _dragValue != null || context.zeroReducedMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  left: value * itemWidth,
+                  top: 0,
+                  bottom: 0,
+                  width: itemWidth,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: selectedColor,
+                      borderRadius: BorderRadius.circular(26),
+                    ),
+                  ),
+                ),
+                Row(children: buttons),
+              ],
+            ),
+          );
+        },
+      );
+    }
     Widget content = Container(
       height: showLabels ? 66 : 58,
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: glass
             ? colors.card.withValues(
-                alpha: switch (settings.glassMode) {
+                alpha: switch (glassMode) {
                   ZeroGlassMode.frosted => 0.58,
                   ZeroGlassMode.liquid => 0.46,
                   ZeroGlassMode.hyper => 0.4,
@@ -88,7 +174,7 @@ class ZeroBottomNavigationBar extends StatelessWidget {
         border: glass
             ? Border.all(
                 color: Colors.white.withValues(
-                  alpha: settings.glassMode == ZeroGlassMode.frosted ? 0.3 : (settings.glassMode == ZeroGlassMode.hyper ? 0.5 : 0.44),
+                  alpha: glassMode == ZeroGlassMode.frosted ? 0.3 : (glassMode == ZeroGlassMode.hyper ? 0.5 : 0.44),
                 ),
                 width: 1.0,
               )
@@ -101,29 +187,14 @@ class ZeroBottomNavigationBar extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Colors.white.withValues(alpha: settings.glassMode == ZeroGlassMode.hyper ? 0.34 : 0.26),
-                  settings.glassMode == ZeroGlassMode.hyper
-                      ? colors.accent.withValues(alpha: 0.14)
-                      : Colors.transparent,
-                  Colors.white.withValues(alpha: settings.glassMode == ZeroGlassMode.hyper ? 0.12 : 0.1),
+                  Colors.white.withValues(alpha: glassMode == ZeroGlassMode.hyper ? 0.34 : 0.26),
+                  glassMode == ZeroGlassMode.hyper ? colors.accent.withValues(alpha: 0.14) : Colors.transparent,
+                  Colors.white.withValues(alpha: glassMode == ZeroGlassMode.hyper ? 0.12 : 0.1),
                 ],
               ),
             )
           : null,
-      child: Row(
-        children: [
-          for (var i = 0; i < items.length; i++)
-            Expanded(
-              child: _ZeroNavButton(
-                item: items[i],
-                selected: i == selectedIndex,
-                labelMode: labelMode,
-                selectedColor: selectedColor,
-                onTap: items[i].enabled ? () => onSelected(i) : null,
-              ),
-            ),
-        ],
-      ),
+      child: barChild,
     );
     if (glass) {
       content = ClipRRect(
@@ -174,6 +245,7 @@ class _ZeroNavButton extends StatelessWidget {
     required this.labelMode,
     required this.selectedColor,
     required this.onTap,
+    this.showSelectedBackground = true,
   });
 
   final ZeroNavBarItem item;
@@ -181,6 +253,7 @@ class _ZeroNavButton extends StatelessWidget {
   final ZeroNavLabelMode labelMode;
   final Color selectedColor;
   final VoidCallback? onTap;
+  final bool showSelectedBackground;
 
   @override
   Widget build(BuildContext context) {
@@ -213,7 +286,7 @@ class _ZeroNavButton extends StatelessWidget {
               height: showLabel ? 54 : 46,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: selected ? selectedColor : Colors.transparent,
+                color: selected && showSelectedBackground ? selectedColor : Colors.transparent,
                 borderRadius: BorderRadius.circular(26),
               ),
               alignment: Alignment.center,

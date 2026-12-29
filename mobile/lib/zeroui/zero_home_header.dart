@@ -42,42 +42,52 @@ class ZeroHomeHeader extends ConsumerWidget {
     Widget buildCard(ZeroHomeCard card) {
       return switch (card) {
         ZeroHomeCard.status => ZeroCard(
-          color: Color.alphaBlend(
-            (connected ? colors.success : colors.accent).withValues(alpha: context.zeroIsDark ? 0.22 : 0.15),
-            colors.card,
-          ),
-          padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      statusTitle,
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: colors.content),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      statusSummary,
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.3,
-                        color: colors.content.withValues(alpha: 0.68),
+          color: connected
+              ? (settings.monet
+                    ? Theme.of(context).colorScheme.secondaryContainer
+                    : (context.zeroIsDark ? const Color(0xFF1A3825) : const Color(0xFFDFFAE4)))
+              : colors.accentContainer,
+          padding: EdgeInsets.zero,
+          child: SizedBox(
+            height: 152,
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 100, 16),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        statusTitle,
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: colors.content),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      Text(
+                        statusSummary,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.3,
+                          color: colors.content.withValues(alpha: 0.68),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              ZeroCheckRing(
-                size: 82,
-                color: connected ? colors.success : (auth.isAuthenticated ? colors.muted : colors.danger),
-                showCheck: connected,
-                showCross: !auth.isAuthenticated,
-              ),
-            ],
+                Positioned(
+                  right: -38,
+                  bottom: -45,
+                  child: ZeroCheckRing(
+                    size: 170,
+                    color: connected
+                        ? (settings.monet ? colors.accent.withValues(alpha: 0.8) : const Color(0xFF36D167))
+                        : (auth.isAuthenticated ? colors.muted : colors.danger),
+                    showCheck: connected,
+                    showCross: !auth.isAuthenticated,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         ZeroHomeCard.device => ZeroCard(
