@@ -129,7 +129,6 @@ class HeaderKeyValueSettings extends StatelessWidget {
                   controller: keyController,
                   decoration: InputDecoration(
                     labelText: context.t.header_settings_header_name_input,
-                    border: const OutlineInputBorder(),
                   ),
                   autocorrect: false,
                   smartDashesType: .disabled,
@@ -159,7 +158,6 @@ class HeaderKeyValueSettings extends StatelessWidget {
             controller: valueController,
             decoration: InputDecoration(
               labelText: context.t.header_settings_header_value_input,
-              border: const OutlineInputBorder(),
             ),
             autocorrect: false,
             smartDashesType: .disabled,

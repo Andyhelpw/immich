@@ -6,6 +6,7 @@ import 'package:immich_mobile/presentation/widgets/map/map.state.dart';
 import 'package:immich_mobile/widgets/map/map_settings/map_custom_time_range.dart';
 import 'package:immich_mobile/widgets/map/map_settings/map_settings_list_tile.dart';
 import 'package:immich_mobile/widgets/map/map_settings/map_settings_time_dropdown.dart';
+import 'package:immich_mobile/zeroui/zero_components.dart';
 
 class MapSettingsSheet extends ConsumerStatefulWidget {
   const MapSettingsSheet({super.key});
@@ -34,12 +35,15 @@ class _MapSettingsSheetState extends ConsumerState<MapSettingsSheet> {
       initialChildSize: useCustomRange ? 0.7 : 0.6,
       builder: (ctx, scrollController) => SingleChildScrollView(
         controller: scrollController,
-        child: Card(
-          elevation: 0.0,
-          shadowColor: Colors.transparent,
-          color: Colors.transparent,
-          margin: EdgeInsets.zero,
-          child: Column(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: ZeroSettingsTheme(
+            child: Card(
+              elevation: 0.0,
+              shadowColor: Colors.transparent,
+              color: Colors.transparent,
+              margin: EdgeInsets.zero,
+              child: Column(
             mainAxisSize: MainAxisSize.max,
             children: [
               MapSettingsListTile(
@@ -107,6 +111,8 @@ class _MapSettingsSheetState extends ConsumerState<MapSettingsSheet> {
               ],
               const SizedBox(height: 20),
             ],
+          ),
+            ),
           ),
         ),
       ),

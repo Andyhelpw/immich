@@ -806,13 +806,30 @@ class _SearchSuggestions extends StatelessWidget {
         children: [
           const SizedBox(height: 40),
           Center(
-            child: Image.asset(
-              context.isDarkTheme ? 'assets/polaroid-dark.png' : 'assets/polaroid-light.png',
-              height: 125,
+            child: Container(
+              width: 108,
+              height: 108,
+              decoration: BoxDecoration(
+                color: context.colorScheme.surfaceContainer,
+                borderRadius: BorderRadius.circular(28),
+              ),
+              child: Icon(
+                Icons.image_search_rounded,
+                size: 52,
+                color: context.colorScheme.primary.withValues(alpha: 0.8),
+              ),
             ),
           ),
           const SizedBox(height: 16),
-          Center(child: Text(context.t.search_page_search_photos_videos, style: context.textTheme.labelLarge)),
+          Center(
+            child: Text(
+              context.t.search_page_search_photos_videos,
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: context.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
           const SizedBox(height: 32),
           const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: _QuickLinkList()),
         ],

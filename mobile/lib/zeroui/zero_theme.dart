@@ -168,7 +168,7 @@ ImmichTheme applyZeroColorsToTheme({
   return ImmichTheme(light: light, dark: dark);
 }
 
-ShapeBorder zeroShapeBorder(double radius, bool smooth) {
+OutlinedBorder zeroShapeBorder(double radius, bool smooth) {
   final borderRadius = BorderRadius.circular(radius);
   return smooth ? ContinuousRectangleBorder(borderRadius: borderRadius) : RoundedRectangleBorder(borderRadius: borderRadius);
 }
@@ -438,6 +438,22 @@ ThemeData applyZeroThemeData({
         return dark ? const Color(0xFF39393D) : const Color(0xFFE5E5EA);
       }),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+    ),
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: card,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: zeroShapeBorder(miuix ? 28 : 20, smooth),
+      headerBackgroundColor: Colors.transparent,
+      headerForegroundColor: scheme.onSurface,
+      todayBorder: BorderSide(color: scheme.primary),
+    ),
+    timePickerTheme: TimePickerThemeData(
+      backgroundColor: card,
+      elevation: 0,
+      shape: zeroShapeBorder(miuix ? 28 : 20, smooth),
+      hourMinuteShape: zeroShapeBorder(16, smooth),
+      dayPeriodShape: zeroShapeBorder(16, smooth),
     ),
     menuTheme: MenuThemeData(
       style: MenuStyle(

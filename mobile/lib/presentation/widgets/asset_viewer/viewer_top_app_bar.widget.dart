@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
@@ -130,17 +131,26 @@ class _AppBarBackButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final showingDetails = ref.watch(assetViewerProvider.select((state) => state.showingDetails));
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: showingDetails ? context.colorScheme.surface : Colors.transparent,
-        shape: const CircleBorder(),
-        iconSize: 22,
-        iconColor: showingDetails ? context.colorScheme.onSurface : Colors.white,
-        padding: const EdgeInsets.all(10.0),
-        elevation: showingDetails ? 4 : 0,
+    final foreground = showingDetails ? context.colorScheme.onSurface : Colors.white;
+    return ClipOval(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: showingDetails
+                ? context.colorScheme.surfaceContainer.withValues(alpha: 0.86)
+                : Colors.black.withValues(alpha: 0.3),
+            shape: const CircleBorder(side: BorderSide(color: Colors.white24)),
+          ),
+          child: IconButton(
+            padding: const EdgeInsets.all(10),
+            iconSize: 22,
+            color: foreground,
+            onPressed: context.maybePop,
+            icon: const Icon(Icons.arrow_back_rounded),
+          ),
+        ),
       ),
-      onPressed: context.maybePop,
-      child: const Icon(Icons.arrow_back_rounded),
     );
   }
 }

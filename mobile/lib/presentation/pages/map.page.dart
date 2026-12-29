@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:immich_mobile/extensions/build_context_extensions.dart';
 import 'package:immich_mobile/presentation/widgets/map/map.widget.dart';
 import 'package:immich_mobile/presentation/widgets/map/map_settings_sheet.dart';
+import 'package:immich_mobile/zeroui/zero_components.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 @RoutePage()
@@ -31,32 +32,36 @@ class MapPage extends StatelessWidget {
         children: [
           MapView(initialLocation: initialLocation),
           Positioned(
-            left: 20,
-            top: 70,
-            child: IconButton.filled(
-              color: Colors.white,
-              onPressed: () => ContextHelper(context).pop(),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded),
-              style: IconButton.styleFrom(
-                padding: const EdgeInsets.all(8),
-                backgroundColor: Colors.indigo,
-                shadowColor: Colors.black26,
-                elevation: 4,
+            left: 16,
+            top: 64,
+            child: ZeroGlassSurface(
+              borderRadius: BorderRadius.circular(26),
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  color: ZeroColors.of(context).content,
+                  onPressed: () => ContextHelper(context).pop(),
+                  icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 21),
+                ),
               ),
             ),
           ),
           Positioned(
-            right: 20,
-            top: 70,
-            child: IconButton.filled(
-              color: Colors.white,
-              onPressed: () => onSettingsPressed(context),
-              icon: const Icon(Icons.more_vert_rounded),
-              style: IconButton.styleFrom(
-                padding: const EdgeInsets.all(8),
-                backgroundColor: Colors.indigo,
-                shadowColor: Colors.black26,
-                elevation: 4,
+            right: 16,
+            top: 64,
+            child: ZeroGlassSurface(
+              borderRadius: BorderRadius.circular(26),
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  color: ZeroColors.of(context).content,
+                  onPressed: () => onSettingsPressed(context),
+                  icon: const Icon(Icons.more_vert_rounded, size: 22),
+                ),
               ),
             ),
           ),

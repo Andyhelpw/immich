@@ -19,6 +19,7 @@ import 'package:immich_mobile/routing/router.dart';
 import 'package:immich_mobile/utils/image_url_builder.dart';
 import 'package:immich_mobile/widgets/common/immich_sliver_app_bar.dart';
 import 'package:immich_mobile/widgets/map/map_thumbnail.dart';
+import 'package:immich_mobile/zeroui/zero_components.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 @RoutePage()
@@ -101,24 +102,23 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = ZeroColors.of(context);
     return Expanded(
-      child: FilledButton.icon(
-        onPressed: onTap,
-        label: Padding(
-          padding: const EdgeInsets.only(left: 4.0),
-          child: Text(label, style: TextStyle(color: context.colorScheme.onSurface, fontSize: 15)),
+      child: ZeroCard(
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        onTap: onTap,
+        child: Row(
+          children: [
+            ZeroPreferenceIcon(spec: ZeroIconSpec(icon, line: icon, hueIndex: 4)),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: colors.content),
+              ),
+            ),
+          ],
         ),
-        style: FilledButton.styleFrom(
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          backgroundColor: context.colorScheme.surfaceContainerLow,
-          alignment: Alignment.centerLeft,
-          shape: RoundedRectangleBorder(
-            borderRadius: const BorderRadius.all(Radius.circular(25)),
-            side: BorderSide(color: context.colorScheme.onSurface.withAlpha(10), width: 1),
-          ),
-        ),
-        icon: Icon(icon, color: context.primaryColor),
       ),
     );
   }
@@ -160,7 +160,9 @@ class _PeopleCollectionCard extends ConsumerWidget {
         final widthFactor = isTablet ? 0.25 : 0.5;
         final size = context.width * widthFactor - 20.0;
 
-        return GestureDetector(
+        return ZeroCard(
+          margin: EdgeInsets.zero,
+          padding: EdgeInsets.zero,
           onTap: () => context.pushRoute(const PeopleCollectionRoute()),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,13 +199,10 @@ class _PeopleCollectionCard extends ConsumerWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(8.0),
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
                 child: Text(
                   context.t.people,
-                  style: context.textTheme.titleSmall?.copyWith(
-                    color: context.colorScheme.onSurface,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: ZeroColors.of(context).content),
                 ),
               ),
             ],
@@ -225,7 +224,9 @@ class _PlacesCollectionCard extends StatelessWidget {
         final widthFactor = isTablet ? 0.25 : 0.5;
         final size = context.width * widthFactor - 20.0;
 
-        return GestureDetector(
+        return ZeroCard(
+          margin: EdgeInsets.zero,
+          padding: EdgeInsets.zero,
           onTap: () => context.pushRoute(PlaceRoute(currentLocation: null)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,13 +250,10 @@ class _PlacesCollectionCard extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(8.0),
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
                 child: Text(
                   context.t.places,
-                  style: context.textTheme.titleSmall?.copyWith(
-                    color: context.colorScheme.onSurface,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: ZeroColors.of(context).content),
                 ),
               ),
             ],
@@ -279,7 +277,9 @@ class _LocalAlbumsCollectionCard extends ConsumerWidget {
         final widthFactor = isTablet ? 0.25 : 0.5;
         final size = context.width * widthFactor - 20.0;
 
-        return GestureDetector(
+        return ZeroCard(
+          margin: EdgeInsets.zero,
+          padding: EdgeInsets.zero,
           onTap: () => context.pushRoute(const LocalAlbumsRoute()),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -319,13 +319,10 @@ class _LocalAlbumsCollectionCard extends ConsumerWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(8.0),
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
                 child: Text(
                   context.t.on_this_device,
-                  style: context.textTheme.titleSmall?.copyWith(
-                    color: context.colorScheme.onSurface,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: ZeroColors.of(context).content),
                 ),
               ),
             ],
@@ -349,7 +346,9 @@ class _MemoriesCollectionCard extends ConsumerWidget {
         final widthFactor = isTablet ? 0.25 : 0.5;
         final size = context.width * widthFactor - 20.0;
 
-        return GestureDetector(
+        return ZeroCard(
+          margin: EdgeInsets.zero,
+          padding: EdgeInsets.zero,
           onTap: () => context.pushRoute(const MemoryListRoute()),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -389,13 +388,10 @@ class _MemoriesCollectionCard extends ConsumerWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(8.0),
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
                 child: Text(
                   context.t.memories,
-                  style: context.textTheme.titleSmall?.copyWith(
-                    color: context.colorScheme.onSurface,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: ZeroColors.of(context).content),
                 ),
               ),
             ],
@@ -464,44 +460,21 @@ class _QuickAccessButtonList extends ConsumerWidget {
     return SliverPadding(
       padding: const EdgeInsets.only(left: 16, top: 12, right: 16, bottom: 32),
       sliver: SliverToBoxAdapter(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border.all(color: context.colorScheme.onSurface.withAlpha(10), width: 1),
-            borderRadius: const BorderRadius.all(Radius.circular(_tileRadius)),
-            gradient: LinearGradient(
-              colors: [
-                context.colorScheme.primary.withAlpha(10),
-                context.colorScheme.primary.withAlpha(15),
-                context.colorScheme.primary.withAlpha(20),
-              ],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-            ),
-          ),
-          child: ListView.builder(
-            shrinkWrap: true,
-            padding: EdgeInsets.zero,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: items.length,
-            itemBuilder: (context, index) {
-              final item = items[index];
-              final isFirst = index == 0;
-              final isLast = index == items.length - 1;
-              return ListTile(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(isFirst ? _tileRadius : 0),
-                    topRight: Radius.circular(isFirst ? _tileRadius : 0),
-                    bottomLeft: Radius.circular(isLast ? _tileRadius : 0),
-                    bottomRight: Radius.circular(isLast ? _tileRadius : 0),
-                  ),
+        child: ZeroCard(
+          margin: EdgeInsets.zero,
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (var index = 0; index < items.length; index++) ...[
+                ZeroListRow(
+                  title: items[index].title,
+                  leading: items[index].leading,
+                  contentPadding: items[index].contentPadding,
+                  onTap: items[index].onTap,
                 ),
-                contentPadding: item.contentPadding,
-                leading: item.leading,
-                title: Text(item.title, style: context.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500)),
-                onTap: item.onTap,
-              );
-            },
+                if (index != items.length - 1) const ZeroRowDivider(),
+              ],
+            ],
           ),
         ),
       ),
